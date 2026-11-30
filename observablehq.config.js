@@ -17,6 +17,7 @@ export default {
 			path: "/questions/question-7",
 		},
 		{ name: "8. Closures and reopening", path: "/questions/question-8" },
+		{ name: "AI Disclosure", path: "/ai-disclosure" },
 		{ name: "Markdown cheatsheet", path: "/markdown-cheatsheet" },
 	],
 

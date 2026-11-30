@@ -151,7 +151,7 @@ display(Inputs.table(pairs, {
 </details>
 
 <div class="warning" label="AI Disclosure">
-  I drafted this page and its first D3 charts for Milestone 3, then used Claude (Opus 5.5) to rewrite them into the linked recovery flow and the wait-time histogram, update the data script and edit the text. For Milestone 4, I used Claude (Opus 5.5) to restructure the page into an article section, add the overview bar and the denominator switch, redesign the charts' colors, labels and annotations, and draft the text from our results. See the README.
+  I drafted this page and its first D3 charts for Milestone 3, then used Claude (Opus 5.5) to rewrite them into the linked recovery flow and the wait-time histogram, update the data script and edit the text. For Milestone 4, I used Claude (Opus 5.5) to restructure the page into an article section, add the overview bar and the denominator switch, redesign the charts' colors, labels and annotations, and draft the text from our results. See the <a href="../ai-disclosure">AI Disclosure</a> page.
 </div>
 
 

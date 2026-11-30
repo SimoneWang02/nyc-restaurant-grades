@@ -166,7 +166,7 @@ display(Inputs.table(jan, {
 </details>
 
 <div class="warning" label="AI Disclosure">
-  I drafted this page and its first D3 charts for Milestone 3, then used Claude (Opus 5.5) to rewrite and extend them (the closure-outcome bar, the failed-attempt split and the comparison with first inspections), update the data script and edit the text. For Milestone 4, I used Claude (Opus 5.5) to restructure the page into an article section, add the annotations, the sort switch and the pest coloring, and draft the text from our results. See the README.
+  I drafted this page and its first D3 charts for Milestone 3, then used Claude (Opus 5.5) to rewrite and extend them (the closure-outcome bar, the failed-attempt split and the comparison with first inspections), update the data script and edit the text. For Milestone 4, I used Claude (Opus 5.5) to restructure the page into an article section, add the annotations, the sort switch and the pest coloring, and draft the text from our results. See the <a href="../ai-disclosure">AI Disclosure</a> page.
 </div>
 
 
