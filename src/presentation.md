@@ -77,6 +77,19 @@ const boroughPestRates = d3.rollups(
 );
 
 const reinspectionMonths = Math.round(q7.median_days_to_reinspection / 30.4);
+
+// Share of the city's restaurants (on the Q2 map) that post an A
+const cityShareA = d3.sum(boroughs, d => d.count_A) / d3.sum(boroughs, d => d.total_count);
+
+// Of the inspection cycles that ended in the A range, the share that got there only at the re-inspection (same as the Q7 page)
+const secondTryShare = q7.n_a_at_reinspection
+  / (q7.n_a_at_reinspection + flow.find(d => d.first_band === "0-13" && d.outcome === "A at first inspection").count);
+
+// The three pest codes of Q6, with their Q5 missed-A rates
+const pestCodes = ["04L", "04M", "04N"].map(code => codes.find(d => d.code === code)).filter(Boolean);
+
+// Short name of the code cited at the most closing inspections (Q8): its Q5 label, or the Q8 description
+const closureTopLabel = (codes.find(d => d.code === q8.top_code)?.label ?? q8.top_code_description).toLowerCase();
 ```
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -187,116 +200,130 @@ const reinspectionMonths = Math.round(q7.median_days_to_reinspection / 30.4);
 
 <section class="step step-over-wall" data-wall="faded">
   <div class="wall-note">
-    <h2>Every restaurant in New York posts a letter grade</h2>
-    <p>City health inspectors drop in unannounced and score what they find, and the result goes in the window as an A, B or C. We used the city's inspection records to ask what an A on the door really tells you.</p>
+    <h2>${cityShareA > 0.5 ? "Most" : "Many"} restaurant windows in New York show an A</h2>
+    <p>City health inspectors drop in unannounced, score what they find, and the result goes in the window as an A, B or C. ${percent(cityShareA)} of restaurants post an A. This walk-through peels back what that card leaves out, one layer at a time.</p>
   </div>
 </section>
 
 <section class="step">
-  <p class="step-kicker">The data</p>
-  <h2>The city's inspection records, from NYC Open Data</h2>
+  <p class="step-kicker">The record</p>
+  <h2>Behind every card is a public inspection record</h2>
   <div class="stats">
     <div><span class="stat-number">${format(eda.tables.restaurants.rows)}</span>restaurants</div>
     <div><span class="stat-number">${format(eda.tables.inspections.rows)}</span>inspections</div>
     <div><span class="stat-number">${format(eda.tables.violations.rows)}</span>violations</div>
   </div>
-  <p class="step-text">Each row of the raw file is one violation, so one visit can fill many rows. We split it into restaurants, inspections and violations, and dropped restaurants that haven't been inspected yet.</p>
+  <p class="step-text">NYC Open Data lists every visit, its score and each violation cited, one row per violation. We split it into restaurants, inspections and violations, and dropped restaurants that haven't been inspected yet.</p>
   <p class="step-text step-text-small">The city keeps only restaurants that are open now, with roughly their last three years of inspections. Closed restaurants aren't in the data.</p>
 </section>
 
 <section class="step">
   <p class="step-kicker">How grading works</p>
-  <h2>Points count against you, so a lower score is better</h2>
+  <h2>Points count against you, and a first-visit miss gets a second try</h2>
   <div class="scale" role="img" aria-label="Score scale: 0 to 13 is an A, 14 to 27 is a B, 28 and up is a C">
     <div class="scale-band scale-a"><span class="scale-letter">A</span><span>0 to 13 points</span></div>
     <div class="scale-band scale-b"><span class="scale-letter">B</span><span>14 to 27</span></div>
     <div class="scale-band scale-c"><span class="scale-letter">C</span><span>28 and up</span></div>
   </div>
-  <p class="step-text">Every violation adds points. A first inspection at 13 or under earns an A on the spot. Anything higher gets no letter yet: the inspector comes back, and the second visit sets the grade.</p>
+  <p class="step-text">Every violation adds points, so a lower score is better. A first inspection at 13 or under earns an A on the spot. Anything higher gets no letter yet: the inspector comes back, and the second visit sets the grade. So the door never shows how the first visit went.</p>
   <p class="step-text step-text-small">A restaurant that gets a B or C can post "Grade Pending" until its hearing. Inspectors can also close a restaurant on the spot for a public health hazard.</p>
 </section>
 
 <section class="step">
-  <p class="step-kicker">How an A is earned, Q1</p>
+  <p class="step-kicker">The first visit, Q1</p>
   <h2>First-inspection scores pile up right at the A cutoff</h2>
   <div class="step-chart"><div class="step-chart-inner">${scoreHistogramBrush(scores, {width: stageWidth, q1})}</div></div>
-  <p class="step-text">${format(q1.count_13)} first inspections land exactly on 13, the last A score, but only ${format(q1.count_14)} on 14. The data show the drop, not why.</p>
+  <p class="step-text">${format(q1.count_13)} first inspections land exactly on 13, the last A score, but only ${format(q1.count_14)} on 14. The data show the drop, not why. Only ${percent(q1.share_a_range)} of first visits earn an A on the spot, against the ${percent(cityShareA)} of windows that show one. The rest get no letter yet, only a second visit.</p>
 </section>
 
 <section class="step">
-  <p class="step-kicker">How an A is earned, Q7</p>
+  <p class="step-kicker">The second try, Q7</p>
   <h2>${q7.share_recovered_of_reinspected > 0.5 ? "Most" : "Many"} restaurants that miss an A get it on the second try</h2>
   <div class="step-chart"><div class="step-chart-inner">${recoveryFlow(flow, {band: "Both bands", width: stageWidth})}</div></div>
-  <p class="step-text">Of the first inspections that missed an A and had a scored re-inspection, ${percent(q7.share_recovered_of_reinspected)} reached the A range the second time.</p>
+  <p class="step-text">Of the first inspections that missed an A and had a scored re-inspection, ${percent(q7.share_recovered_of_reinspected)} reached the A range the second time. About one in ${Math.round(1 / secondTryShare)} inspection cycles that ended in the A range took two visits to get there, and the card looks the same.</p>
 </section>
 
 <section class="step">
-  <p class="step-kicker">How an A is earned, Q7</p>
+  <p class="step-kicker">The second try, Q7</p>
   <h2>${reinspectionMonths >= 2 ? `The city says "typically within a month." The median wait is ${reinspectionMonths} months.` : "The median wait for a re-inspection is about a month"}</h2>
   <div class="step-chart"><div class="step-chart-inner">${waitHistogram(days, q7, {band: "Both bands", width: stageWidth})}</div></div>
-  <p class="step-text">The median wait was ${q7.median_days_to_reinspection} days, and only ${percent(q7.share_reinspected_under_30_days)} of re-inspections came within 30 days.</p>
+  <p class="step-text">The median wait was ${q7.median_days_to_reinspection} days, and only ${percent(q7.share_reinspected_under_30_days)} of re-inspections came within 30 days. Until then, the window keeps showing the restaurant's old grade. Does that happen even at the city's best-known names?</p>
 </section>
 
 <section class="step">
-  <p class="step-kicker">What the door doesn't show, Q4</p>
+  <p class="step-kicker">A name you know, Q4</p>
   <h2>Chain branches almost all show an A on the door</h2>
   <div class="step-chart"><div class="step-chart-inner">${gradeDots(branches.filter(d => d.in_sample), "All")}</div></div>
-  <p class="step-text">At ${andList(chainSummary.map(d => d.chain))}, more than ${Math.floor(d3.min(chainSummary, d => d.pct_A))}% of branches post an A.</p>
+  <p class="step-text">At ${andList(chainSummary.map(d => d.chain))}, more than ${Math.floor(d3.min(chainSummary, d => d.pct_A))}% of branches post an A. Did every first visit go that well?</p>
 </section>
 
 <section class="step">
-  <p class="step-kicker">What the door doesn't show, Q4</p>
+  <p class="step-kicker">A name you know, Q4</p>
   <h2>But many of those branches missed an A on a first inspection</h2>
   <div class="step-chart"><div class="step-chart-inner">${scoreBars(chainScores, scores, scoreSummary)}</div></div>
-  <p class="step-text">The chains missed an A on ${range(chains, d => d.pct_missed_a)} of first inspections, and ${range(chains, d => d.pct_branches_missed_once)} of their branches missed at least once. Those branches usually recovered at the re-inspection, so the door still shows an A.</p>
+  <p class="step-text">The chains missed an A on ${range(chains, d => d.pct_missed_a)} of first inspections, ${d3.max(chains, d => d.pct_missed_a) < q5.pct_missed_a ? "less than" : "about as often as"} the city's ${Math.round(q5.pct_missed_a)}%, yet ${range(chains, d => d.pct_branches_missed_once)} of their branches missed at least once. The second try usually put the A back, so the door doesn't show it.</p>
+</section>
+
+<section class="step step-over-wall" data-wall="faded">
+  <div class="wall-note">
+    <h2>An A doesn't say what the inspector found</h2>
+    <p>Every visit ends with a list of violations, and each one adds points. Even an A allows up to 13 of them. Here is what's on those lists.</p>
+  </div>
+</section>
+
+<section class="step">
+  <p class="step-kicker">What the inspector found, Q5</p>
+  <h2>One violation shows up in ${Math.round(codes[0].pct_inspections)}% of inspections</h2>
+  <div class="step-chart"><div class="step-chart-inner">${violationBars(codes.slice(0, 15))}</div></div>
+  <p class="step-text">It's ${codes[0].label.toLowerCase()} (code ${codes[0].code}). Across all codes, ${Math.round(criticalShare)}% of citations are Critical: the violations the city considers most likely to make someone sick. Do those cost the A?</p>
+</section>
+
+<section class="step">
+  <p class="step-kicker">What the inspector found, Q5</p>
+  <h2>${criticalMissed > 50 ? "A Critical violation usually costs the A" : "Critical violations make a missed A more likely"}</h2>
+  <div class="step-chart"><div class="step-chart-inner">${codeScatter(codes.filter(d => d.citations >= 100), q5.pct_missed_a)}</div></div>
+  <p class="step-text">For a typical mostly-Critical code, ${Math.round(criticalMissed)}% of the inspections that cite it miss an A, against ${Math.round(q5.pct_missed_a)}% of all inspections (the dashed line). Mice, roaches and flies are among them: ${range(pestCodes, d => d.pct_missed_a)} of the inspections that cite one miss an A.</p>
 </section>
 
 <section class="step step-split">
   <div class="step-side">
-    <p class="step-kicker">Where and what you eat, Q2</p>
+    <p class="step-kicker">What the inspector found, Q6</p>
+    <h2>One in ${Math.round(100 / q6.any_pest_pct)} first inspections finds mice, roaches or flies</h2>
+    <p class="step-text">Boroughs differ by only a few points, from ${range(boroughPestRates, d => d[1])}; neighborhoods differ more, and darker means more inspections with pests. The code for ${closureTopLabel} is cited at ${percent(q8.top_code_share)} of the inspections that closed a restaurant, against ${percent(q8.top_code_first_share)} of first inspections.</p>
+  </div>
+  <div class="step-chart"><div class="step-chart-inner">${pestMap(ntaShapes, "any_pest", "All", {byNta, pests})}</div></div>
+</section>
+
+<section class="step">
+  <p class="step-kicker">The worst case, Q8</p>
+  <h2>${q8.share_reopened > 0.5 ? "Most" : "Some"} closed restaurants reopen, usually within ${q8.median_days_closed <= 14 ? "days" : "weeks"}</h2>
+  <div class="step-chart"><div class="step-chart-inner">${daysClosedChart(daysClosed, q8, {width: stageWidth})}</div></div>
+  <p class="step-text">${percent(q8.share_reopened)} of closures end in a recorded reopening, after a median of ${q8.median_days_closed} days, and the card that goes back up doesn't say the kitchen was closed. A restaurant that closed for good drops out of the city's file, so it can't appear here.</p>
+</section>
+
+<section class="step step-over-wall" data-wall="faded">
+  <div class="wall-note">
+    <h2>So can you tell from the street instead?</h2>
+    <p>The card hides the first visit, the violations and the closures. Two things you can see before you walk in are where a restaurant is and what it serves.</p>
+  </div>
+</section>
+
+<section class="step step-split">
+  <div class="step-side">
+    <p class="step-kicker">From the street, Q2</p>
     <h2>The boroughs are close; the neighborhoods are not</h2>
-    <p class="step-text">The share of restaurants with an A runs from ${percent(shareA(boroughsByA[0]))} in ${boroughsByA[0].boro} to ${percent(shareA(boroughsByA.at(-1)))} in ${boroughsByA.at(-1).boro}. Across neighborhoods it runs from ${percent(shareA(coloredByA[0]))} to ${percent(shareA(coloredByA.at(-1)))}; the extremes are small neighborhoods, where a few restaurants move the share a lot.</p>
+    <p class="step-text">The share of restaurants with an A runs from ${percent(shareA(boroughsByA[0]))} in ${boroughsByA[0].boro} to ${percent(shareA(boroughsByA.at(-1)))} in ${boroughsByA.at(-1).boro}. Across neighborhoods it runs from ${percent(shareA(coloredByA[0]))} to ${percent(shareA(coloredByA.at(-1)))}; the extremes are small neighborhoods, where a few restaurants move the share a lot. What about the menu?</p>
   </div>
   <div class="step-chart"><div class="step-chart-inner">${gradeMap(ntaShapes, nta, boroughs, {width: splitWidth, grade: "A", minRestaurants: q2.min_restaurants})}</div></div>
 </section>
 
 <section class="step step-split">
   <div class="step-side">
-    <p class="step-kicker">Where and what you eat, Q3</p>
+    <p class="step-kicker">From the street, Q3</p>
     <h2>Almost every cuisine sits on both sides of the cutoff</h2>
     <p class="step-text">In ${straddling} of the ${q3.cuisines} cuisines, the middle half of first-inspection scores crosses from A into B. Knowing the cuisine says little about one restaurant.</p>
   </div>
   <div class="step-chart"><div class="step-chart-inner">${cuisineBoxPlot(cuisines, {width: splitWidth, sortBy: "Median score"})}</div></div>
-</section>
-
-<section class="step">
-  <p class="step-kicker">What inspectors find, Q5</p>
-  <h2>One violation shows up in ${Math.round(codes[0].pct_inspections)}% of inspections</h2>
-  <div class="step-chart"><div class="step-chart-inner">${violationBars(codes.slice(0, 15))}</div></div>
-  <p class="step-text">It's ${codes[0].label.toLowerCase()} (code ${codes[0].code}). Across all codes, ${Math.round(criticalShare)}% of citations are Critical: the violations the city considers most likely to make someone sick.</p>
-</section>
-
-<section class="step">
-  <p class="step-kicker">What inspectors find, Q5</p>
-  <h2>${criticalMissed > 50 ? "A Critical violation usually costs the A" : "Critical violations make a missed A more likely"}</h2>
-  <div class="step-chart"><div class="step-chart-inner">${codeScatter(codes.filter(d => d.citations >= 100), q5.pct_missed_a)}</div></div>
-  <p class="step-text">For a typical mostly-Critical code, ${Math.round(criticalMissed)}% of the inspections that cite it miss an A. The dashed line is all inspections: ${Math.round(q5.pct_missed_a)}%.</p>
-</section>
-
-<section class="step step-split">
-  <div class="step-side">
-    <p class="step-kicker">What inspectors find, Q6</p>
-    <h2>One in ${Math.round(100 / q6.any_pest_pct)} first inspections finds mice, roaches or flies</h2>
-    <p class="step-text">Boroughs differ by only a few points, from ${range(boroughPestRates, d => d[1])}. The bigger differences are between neighborhoods; darker means more inspections with pests.</p>
-  </div>
-  <div class="step-chart"><div class="step-chart-inner">${pestMap(ntaShapes, "any_pest", "All", {byNta, pests})}</div></div>
-</section>
-
-<section class="step">
-  <p class="step-kicker">When a kitchen is closed, Q8</p>
-  <h2>${q8.share_reopened > 0.5 ? "Most" : "Some"} closed restaurants reopen, usually within ${q8.median_days_closed <= 14 ? "days" : "weeks"}</h2>
-  <div class="step-chart"><div class="step-chart-inner">${daysClosedChart(daysClosed, q8, {width: stageWidth})}</div></div>
-  <p class="step-text">${percent(q8.share_reopened)} of closures end in a recorded reopening, after a median of ${q8.median_days_closed} days. A restaurant that closed for good drops out of the city's file, so it can't appear here.</p>
 </section>
 
 <section class="step step-over-wall" data-wall="faded">
@@ -304,9 +331,10 @@ const reinspectionMonths = Math.round(q7.median_days_to_reinspection / 30.4);
     <h2>So what does an A tell you?</h2>
     <ul>
       <li>It means the latest graded inspection scored 13 or less, often on the second try, months after the first.</li>
-      <li>It doesn't show how the first visit went, or what the inspector found there.</li>
-      <li>Neighborhood, cuisine and chain shift the odds, but say little about any one kitchen.</li>
+      <li>It doesn't show how the first visit went, what the inspector found, or whether the kitchen was closed in between.</li>
+      <li>Chain, neighborhood and cuisine shift the odds, but say little about any one kitchen.</li>
     </ul>
+    <p>To see more than the card, look a restaurant up on <a href="https://a816-health.nyc.gov/ABCEatsRestaurants">ABCEats</a>, the city's inspection lookup.</p>
     <p class="wall-links">The full analysis: <a href="./dataset-eda">dataset</a>, <a href="./questions/question-1">Q1</a>, <a href="./questions/question-2">Q2</a>, <a href="./questions/question-3">Q3</a>, <a href="./questions/question-4">Q4</a>, <a href="./questions/question-5">Q5</a>, <a href="./questions/question-6">Q6</a>, <a href="./questions/question-7">Q7</a>, <a href="./questions/question-8">Q8</a></p>
   </div>
 </section>
