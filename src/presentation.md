@@ -89,7 +89,6 @@ const reinspectionMonths = Math.round(q7.median_days_to_reinspection / 30.4);
 <link rel="stylesheet" href="./components/q5.css">
 <link rel="stylesheet" href="./components/q6.css">
 
-<!-- Covers the page until the cover's photos and font are in; must stay before everything it hides (see .story-loader) -->
 <div class="story-loader" role="progressbar" aria-label="Loading the presentation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
   <p>Loading</p>
   <span class="story-loader-track"><span class="story-loader-bar"></span></span>
@@ -343,14 +342,6 @@ const hash = (seed) => {
 };
 const originals = [...wall.children];
 
-// Loading screen. The cover's intro (photos dropping, the lens, the torn corner, Start) is timed
-// from when it starts, so it would play over blank frames while the photos are still downloading.
-// Every animation on the page stays paused behind the loader until the photos, the title font
-// and the WebGL lens are ready. The lens only starts painting the photo pile into its texture once
-// the photos are in, and that paint can take a second, so it is a step of its own: without it the
-// lens would show up late, after the photos had already landed.
-// A photo that fails still counts, the font gets at most 5s (the system font stands in after
-// that), and the loader gives up after 20s either way, so the deck never gets stuck on it.
 const loader = document.querySelector(".story-loader");
 function liftLoader(lensReady) {
   if (!loader) return;
@@ -362,7 +353,6 @@ function liftLoader(lensReady) {
     })).then(() => document.fonts.load('800 1em "Archivo"')),
     new Promise((done) => setTimeout(done, 5000))
   ]);
-  // [promise, weight]: the lens paint is slow enough to deserve a bigger share of the bar
   const assets = [...originals.map((photo) => [photo.decode(), 1]), [fontLoaded, 1], [lensReady, 4]];
   const total = d3.sum(assets, ([, weight]) => weight);
   let loaded = 0;
@@ -570,8 +560,6 @@ html, body { background: var(--card-paper); }
   white-space: nowrap;
 }
 
-/* Loading screen: paper over everything until the photos and font are in (set up in the script).
-   While it is up, every animation after it is held at its first frame, so the intro starts on cue. */
 .story-loader {
   position: fixed;
   inset: 0;
@@ -704,6 +692,8 @@ html, body { background: var(--card-paper); }
 #story .step-over-wall { justify-content: center; padding-top: 0; }
 /* While the lens drops away the cover stays on screen (over the next step) so its title goes with it */
 #story .step.leaving { display: flex; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+#story .step { transition: opacity 250ms ease-out; }
+#story .step-cover.leaving ~ .step.active { opacity: 0; transition: none; }
 
 /* Cover: a magnifying glass over the photos, drawn by components/lens.js. The title is HTML on the glass. */
 .lens-gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
@@ -916,5 +906,6 @@ html, body { background: var(--card-paper); }
 @media (prefers-reduced-motion: reduce) {
   .story-wall img { animation: none; }
   .story-wall { transition: none; animation: none; }
+  #story .step { transition: none; }
 }
 </style>

@@ -259,8 +259,6 @@ void main() {
 
 const vertexShader = "#version 300 es\nin vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }";
 
-// Returns {ready, remove}: `ready` resolves once the photos are painted into the lens (right away
-// without WebGL), so a loading screen can wait for it; `remove` takes the lens away again.
 export function magnifyingGlass(wall, cover, wrap) {
   const noLens = (canvas) => ({ready: Promise.resolve(), remove: () => canvas.remove()});
   let markReady;
@@ -443,7 +441,6 @@ export function magnifyingGlass(wall, cover, wrap) {
   };
   const fadeIn = (progress) => smoothstep(0.6, 1, progress);
   const fadeOut = (progress) => 1 - smoothstep(0, 0.3, progress);
-  // `after`: a promise to wait for before the delay starts counting; until then the lens stays hidden
   function move({from, to, duration, delay = 0, after, handEasing, turnEasing = handEasing, titleShown = () => 1, done}) {
     if (moving) moving.cancel();
     let start = Infinity;
@@ -492,18 +489,13 @@ export function magnifyingGlass(wall, cover, wrap) {
   const awayPose = () => offscreen(innerWidth * 0.12, -38);
 
   // First time: once the photos have landed, the hand brings the lens up from the lower right,
-  // the wrist straightening as it arrives.
-  // It waits on the photos' own drop animations rather than a timer: the canvas paints the landed
-  // pile behind the glass, so a lens that came in early would cover the photos still falling. The
-  // drops are held behind the loading screen, and the browser can stall for a moment when they
-  // start (drawing every photo for the first time), so a clock of our own would drift from them.
+  // the wrist straightening as it arrives
   function enterFirst() {
     canvas.hidden = !cover.classList.contains("active");
     // Opened on a later step: nothing to show until the talk comes back to the cover
     if (canvas.hidden || reduceMotion.matches) return render();
     backdrop = 1;
     const from = {hand: [innerWidth * 0.32, innerHeight * 0.45], turn: 28};
-    // A drop cut short (the pile laid out again) counts as landed
     const landed = Promise.all(wall.getAnimations({subtree: true}).map((drop) => drop.finished.catch(() => {})));
     move({from, to: atRest, duration: 850, delay: 50, after: landed, handEasing: easeOut, turnEasing: easeInOut, titleShown: fadeIn});
   }
