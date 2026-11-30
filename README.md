@@ -141,6 +141,8 @@ python3 scripts/question-specific/question-8.py   # follows each closure to its 
 
 **Milestone 3:** I fixed the data time window and the grade grouping across questions for the M2 feedback, and wrote my own D3 version of the Q1 histogram. I used Claude (Opus 5.5) to make a reference D3 chart for Q1, the Q2 map (including the 2010 NTA boundary file and `download-nta-boundaries.py`) and the Q3 box plot, as stated in the AI Disclosure box on each page.
 
+**Milestone 4 (presentation):** I used Claude (Opus 5.5) to build the click-through presentation page (`src/presentation.md`): the step layout, the photo cover with the magnifying-glass title, the Backstage link and the Start button, and the slide text drafted from our results. To reuse the charts in the talk, Claude moved the D3 code of the Q1–Q8 pages into shared files in `src/components/` without changing the charts, and merged Yabo's Milestone 4 Q7–Q8 changes into them. I chose the format, the order of the steps and the visual design, and reviewed every step before submitting.
+
 ### Yiyang Zhang
 
 for milestone 2, I used ChatGPT to get suggestions on optimizing the project's directory structure, translate several technical terms, and rewrite tens of words or sentences in the documentation to improve readability. I also made 5-10 searches using Google Gemini. ChatGPT also helped me for color selection.
