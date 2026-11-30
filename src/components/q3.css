@@ -1,0 +1,91 @@
+.q3-boxplot {
+  position: relative;
+  font: 11px var(--sans-serif);
+  max-width: 100%;
+}
+.q3-boxplot svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+.q3-boxplot text {
+  fill: var(--theme-foreground);
+}
+.q3-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 4px;
+}
+.q3-cutoff-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-foreground);
+}
+.q3-grid line {
+  stroke: var(--theme-foreground);
+  stroke-opacity: 0.08;
+}
+.q3-axis-title,
+.q3-column-header {
+  font-weight: bold;
+}
+/* red so the cutoff stands out from the blue boxes and the gray whiskers */
+.q3-cutoff {
+  stroke: #d32f2f;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+.q3-boxplot .q3-cutoff-label {
+  fill: #d32f2f;
+  font-weight: bold;
+}
+.q3-row {
+  transition: opacity 0.15s;
+}
+.q3-hover-target {
+  fill: transparent;
+}
+.q3-row:hover .q3-hover-target {
+  fill: var(--theme-foreground);
+  fill-opacity: 0.05;
+}
+.q3-whisker {
+  stroke: var(--theme-foreground-muted);
+}
+.q3-box {
+  stroke: #00688F;
+  stroke-width: 1;
+}
+.q3-median {
+  stroke: var(--theme-foreground);
+  stroke-width: 2.5;
+}
+.q3-number {
+  font-variant-numeric: tabular-nums;
+}
+.q3-boxplot .q3-muted {
+  fill: var(--theme-foreground-muted);
+}
+.q3-faded {
+  opacity: 0.3;
+}
+.q3-tooltip {
+  position: absolute;
+  pointer-events: none;
+  max-width: 250px;
+  padding: 6px 8px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: opacity 0.1s;
+}
+.q3-caption {
+  color: var(--theme-foreground-muted);
+  font-size: 13px;
+}

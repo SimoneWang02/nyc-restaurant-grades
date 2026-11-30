@@ -1,0 +1,76 @@
+.q2-map {
+  position: relative;
+  font: 12px var(--sans-serif);
+  max-width: 100%;
+  --q2-gray: #c9c9c9;
+}
+.q2-map svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+/* the map itself: when zoomed in, cut off the boroughs that fall outside the box */
+.q2-map > svg {
+  overflow: hidden;
+}
+.q2-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.q2-controls text {
+  fill: var(--theme-foreground);
+}
+.q2-gray-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-foreground);
+}
+.q2-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  background: var(--q2-gray);
+}
+.q2-nta,
+.q2-borough {
+  stroke: var(--theme-background);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 0.3s;
+}
+.q2-borough {
+  stroke-width: 1.5;
+  cursor: pointer;
+}
+.q2-nta:hover,
+.q2-borough:hover {
+  stroke: var(--theme-foreground);
+}
+.q2-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.q2-faded {
+  opacity: 0.35;
+}
+.q2-tooltip {
+  position: absolute;
+  pointer-events: none;
+  max-width: 250px;
+  padding: 6px 8px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: opacity 0.1s;
+}
+.q2-caption {
+  color: var(--theme-foreground-muted);
+  font-size: 13px;
+}

@@ -1,0 +1,20 @@
+.q6-caption {
+  font-size: 13px;
+  color: #6b6f7a;
+  border-left: 2px solid #7b1e3a;
+  padding-left: 10px;
+}
+.q6-tip {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  background: #22223b;
+  color: #f2e9e4;
+  border-left: 4px solid #7b1e3a;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(34, 34, 59, 0.25);
+  max-width: 260px;
+}

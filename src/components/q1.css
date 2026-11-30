@@ -1,0 +1,81 @@
+.q1-chart {
+  position: relative;
+  font: 12px var(--sans-serif);
+  max-width: 100%;
+}
+.q1-chart svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+.q1-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+.q1-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--theme-foreground);
+}
+.q1-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.q1-buttons {
+  display: flex;
+  gap: 6px;
+}
+.q1-chart .q1-a {
+  fill: var(--color-accent);
+  background: var(--color-accent);
+}
+.q1-chart .q1-no-a {
+  fill: #eb6834;
+  background: #eb6834;
+}
+.q1-chart path.q1-faded {
+  fill: var(--theme-foreground-faint);
+}
+.q1-grid line {
+  stroke: var(--theme-foreground-faintest);
+}
+/* red A cutoff, the same as on the Q3 page */
+.q1-cutoff line {
+  stroke: #d32f2f;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.q1-cutoff text {
+  fill: var(--theme-foreground);
+}
+.q1-cutoff text:first-of-type {
+  fill: #d32f2f;
+}
+.q1-axis-title {
+  fill: var(--theme-foreground-muted);
+}
+.q1-tooltip {
+  position: absolute;
+  pointer-events: none;
+  max-width: 220px;
+  padding: 6px 8px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: opacity 0.1s;
+}
+.q1-caption {
+  color: var(--theme-foreground-muted);
+  font-size: 13px;
+}
