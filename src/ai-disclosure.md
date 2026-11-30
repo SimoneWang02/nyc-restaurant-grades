@@ -12,7 +12,7 @@ Each team member lists how they used AI tools, milestone by milestone. Charts ma
 
 **Milestone 3:** I fixed the data time window and the grade grouping across questions for the M2 feedback, and wrote my own D3 version of the Q1 histogram. I used Claude (Opus 5.5) to make a reference D3 chart for Q1, the Q2 map (including the 2010 NTA boundary file and `download-nta-boundaries.py`) and the Q3 box plot, as stated in the AI Disclosure box on each page.
 
-**Milestone 4 (presentation):** I used Claude (Opus 5.5) to build the click-through presentation page (`src/presentation.md`): the step layout, the photo cover with the magnifying-glass title, the Backstage link and the Start button, and the slide text drafted from our results. To reuse the charts in the talk, Claude moved the D3 code of the Q1–Q8 pages into shared files in `src/components/` without changing the charts, and merged Yabo's Milestone 4 Q7–Q8 changes into them. I chose the format, the order of the steps and the visual design, and reviewed every step before submitting.
+**Milestone 5 (presentation):** I used Claude (Opus 5.5) to build the click-through presentation page (`src/presentation.md`): the step layout, the photo cover with the magnifying-glass title, the Backstage link and the Start button, and the slide text drafted from our results. To reuse the charts in the talk, Claude moved the D3 code of the Q1–Q8 pages into shared files in `src/components/` without changing the charts, and merged Yabo's Milestone 4 Q7–Q8 changes into them. I chose the format, the order of the steps and the visual design, and reviewed every step before submitting.
 
 ## Yiyang Zhang
 
@@ -24,7 +24,7 @@ For milestone 3, I used ChatGPT to polish the text for description sentences(for
 
 **Milestone 2 (as submitted):** Used Claude to write Python scripts, verify how Q7 pairs first inspections with re-inspections and how Q8 matches closures to reopenings, and polish the text of the Q7 and Q8 pages.
 
-*Added in Milestone 3:* I wrote most of the Matplotlib code for the Q7 and Q8 sketches myself, following the charts planned in our proposal.
+_Added in Milestone 3:_ I wrote most of the Matplotlib code for the Q7 and Q8 sketches myself, following the charts planned in our proposal.
 
 **Milestone 3:** I wrote the first drafts of the Q7 and Q8 pages with working D3 charts (Q7: band selector, two recovery shares, score histogram; Q8: days-closed histogram, violations at closures), ran the scripts on the data, checked the results and decided what to keep; the final pages keep my band selection, the two recovery shares and both Q8 charts. I used Claude (Opus 5.5) to rewrite and extend the charts, update the data scripts for the M2 feedback and edit the text.
 
