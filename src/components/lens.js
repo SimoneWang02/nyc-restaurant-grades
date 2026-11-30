@@ -259,8 +259,12 @@ void main() {
 
 const vertexShader = "#version 300 es\nin vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }";
 
-// Returns a function that removes the lens again
+// Returns {ready, remove}: `ready` resolves once the photos are painted into the lens (right away
+// without WebGL), so a loading screen can wait for it; `remove` takes the lens away again.
 export function magnifyingGlass(wall, cover, wrap) {
+  const noLens = (canvas) => ({ready: Promise.resolve(), remove: () => canvas.remove()});
+  let markReady;
+  const ready = new Promise((resolve) => (markReady = resolve));
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
   canvas.className = "lens-gl";
@@ -268,7 +272,7 @@ export function magnifyingGlass(wall, cover, wrap) {
   canvas.hidden = true;
   wall.after(canvas);
   const gl = canvas.getContext("webgl2", {antialias: false, preserveDrawingBuffer: true});
-  if (!gl) return () => canvas.remove();
+  if (!gl) return noLens(canvas);
 
   function compile(type, source) {
     const shader = gl.createShader(type);
@@ -285,7 +289,7 @@ export function magnifyingGlass(wall, cover, wrap) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   } catch (error) {
     console.warn("Lens shader failed, keeping the CSS lens", error);
-    return () => canvas.remove();
+    return noLens(canvas);
   }
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -439,9 +443,10 @@ export function magnifyingGlass(wall, cover, wrap) {
   };
   const fadeIn = (progress) => smoothstep(0.6, 1, progress);
   const fadeOut = (progress) => 1 - smoothstep(0, 0.3, progress);
-  function move({from, to, duration, delay = 0, handEasing, turnEasing = handEasing, titleShown = () => 1, done}) {
+  // `after`: a promise to wait for before the delay starts counting; until then the lens stays hidden
+  function move({from, to, duration, delay = 0, after, handEasing, turnEasing = handEasing, titleShown = () => 1, done}) {
     if (moving) moving.cancel();
-    const start = performance.now() + delay;
+    let start = Infinity;
     let frame, timer, cancelled = false;
     const between = (a, b, t) => a + (b - a) * t;
     function step() {
@@ -471,7 +476,13 @@ export function magnifyingGlass(wall, cover, wrap) {
       render();
     }
     moving = {cancel: () => ((cancelled = true), cancelAnimationFrame(frame), clearTimeout(timer), (title.style.opacity = ""))};
-    timer = setTimeout(finish, delay + duration + 150);
+    const begin = () => {
+      if (cancelled) return;
+      start = performance.now() + delay;
+      timer = setTimeout(finish, delay + duration + 150);
+    };
+    if (after) after.then(begin);
+    else begin();
     step();
   }
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -481,14 +492,20 @@ export function magnifyingGlass(wall, cover, wrap) {
   const awayPose = () => offscreen(innerWidth * 0.12, -38);
 
   // First time: once the photos have landed, the hand brings the lens up from the lower right,
-  // the wrist straightening as it arrives
+  // the wrist straightening as it arrives.
+  // It waits on the photos' own drop animations rather than a timer: the canvas paints the landed
+  // pile behind the glass, so a lens that came in early would cover the photos still falling. The
+  // drops are held behind the loading screen, and the browser can stall for a moment when they
+  // start (drawing every photo for the first time), so a clock of our own would drift from them.
   function enterFirst() {
     canvas.hidden = !cover.classList.contains("active");
     // Opened on a later step: nothing to show until the talk comes back to the cover
     if (canvas.hidden || reduceMotion.matches) return render();
     backdrop = 1;
     const from = {hand: [innerWidth * 0.32, innerHeight * 0.45], turn: 28};
-    move({from, to: atRest, duration: 850, delay: Math.max(0, 1200 - performance.now()), handEasing: easeOut, turnEasing: easeInOut, titleShown: fadeIn});
+    // A drop cut short (the pile laid out again) counts as landed
+    const landed = Promise.all(wall.getAnimations({subtree: true}).map((drop) => drop.finished.catch(() => {})));
+    move({from, to: atRest, duration: 850, delay: 50, after: landed, handEasing: easeOut, turnEasing: easeInOut, titleShown: fadeIn});
   }
   // Leaving the cover: the hand drops away and the wrist turns, so the lens swings down in an arc
   // and off the bottom. .leaving keeps the cover's title on screen until it is gone.
@@ -525,7 +542,10 @@ export function magnifyingGlass(wall, cover, wrap) {
     const first = !painted;
     painted = true;
     wrap.classList.add("gl");
-    if (first) return enterFirst();
+    if (first) {
+      markReady();
+      return enterFirst();
+    }
     render();
   }
   // A timer, not a frame: frames can stall (background tab) and a missed repaint would leave the
@@ -555,7 +575,7 @@ export function magnifyingGlass(wall, cover, wrap) {
   canvas.addEventListener("webglcontextlost", onContextLost);
   schedule();
 
-  return () => {
+  const remove = () => {
     disposed = true;
     moving?.cancel();
     wallObserver.disconnect();
@@ -567,4 +587,5 @@ export function magnifyingGlass(wall, cover, wrap) {
     wrap.style.transform = wrap.style.opacity = title.style.opacity = "";
     angle = 0;
   };
+  return {ready, remove};
 }

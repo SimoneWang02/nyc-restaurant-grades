@@ -89,6 +89,12 @@ const reinspectionMonths = Math.round(q7.median_days_to_reinspection / 30.4);
 <link rel="stylesheet" href="./components/q5.css">
 <link rel="stylesheet" href="./components/q6.css">
 
+<!-- Covers the page until the cover's photos and font are in; must stay before everything it hides (see .story-loader) -->
+<div class="story-loader" role="progressbar" aria-label="Loading the presentation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <p>Loading</p>
+  <span class="story-loader-track"><span class="story-loader-bar"></span></span>
+</div>
+
 <!-- Cover photos are small copies (at most 600×800) of src/images/grade-pictures/, made with:
      python3 -c "import sys,PIL.Image as I,PIL.ImageOps as O; [O.contain(O.exif_transpose(I.open(f)).convert('RGB'),(600,800)).save(f.replace('grade-pictures/','grade-pictures-small/'),quality=82) for f in sys.argv[1:]]" src/images/grade-pictures/*.jpg -->
 <div class="story-wall" role="img" aria-label="Photos of A grade cards in New York restaurant windows">
@@ -336,6 +342,41 @@ const hash = (seed) => {
   return value - Math.floor(value) - 0.5;
 };
 const originals = [...wall.children];
+
+// Loading screen. The cover's intro (photos dropping, the lens, the torn corner, Start) is timed
+// from when it starts, so it would play over blank frames while the photos are still downloading.
+// Every animation on the page stays paused behind the loader until the photos, the title font
+// and the WebGL lens are ready. The lens only starts painting the photo pile into its texture once
+// the photos are in, and that paint can take a second, so it is a step of its own: without it the
+// lens would show up late, after the photos had already landed.
+// A photo that fails still counts, the font gets at most 5s (the system font stands in after
+// that), and the loader gives up after 20s either way, so the deck never gets stuck on it.
+const loader = document.querySelector(".story-loader");
+function liftLoader(lensReady) {
+  if (!loader) return;
+  const fontSheet = document.querySelector('link[href*="family=Archivo"]');
+  const fontLoaded = Promise.race([
+    (!fontSheet || fontSheet.sheet ? Promise.resolve() : new Promise((done) => {
+      fontSheet.addEventListener("load", done, {once: true});
+      fontSheet.addEventListener("error", done, {once: true});
+    })).then(() => document.fonts.load('800 1em "Archivo"')),
+    new Promise((done) => setTimeout(done, 5000))
+  ]);
+  // [promise, weight]: the lens paint is slow enough to deserve a bigger share of the bar
+  const assets = [...originals.map((photo) => [photo.decode(), 1]), [fontLoaded, 1], [lensReady, 4]];
+  const total = d3.sum(assets, ([, weight]) => weight);
+  let loaded = 0;
+  const done = assets.map(([asset, weight]) => asset.catch(() => {}).then(() => {
+    loaded += weight;
+    loader.style.setProperty("--progress", loaded / total);
+    loader.setAttribute("aria-valuenow", Math.round((100 * loaded) / total));
+  }));
+  Promise.race([Promise.all(done), new Promise((resolve) => setTimeout(resolve, 20000))]).then(() => {
+    loader.classList.add("done");
+    setTimeout(() => loader.remove(), 400);
+  });
+}
+
 const pile = [];
 function layoutPile() {
   const photoHeight = 0.28 * innerHeight;
@@ -476,9 +517,10 @@ story.addEventListener("click", onClick);
 back.addEventListener("click", goBack);
 next.addEventListener("click", goNext);
 // The cover's magnifying glass (WebGL); it drops away when the talk moves on
-const removeLens = magnifyingGlass(wall, steps[0], document.querySelector(".lens-wrap"));
+const lens = magnifyingGlass(wall, steps[0], document.querySelector(".lens-wrap"));
+liftLoader(lens.ready);
 invalidation.then(() => {
-  removeLens();
+  lens.remove();
   refit.disconnect();
   removeEventListener("resize", onResize);
   removeEventListener("hashchange", onHashChange);
@@ -526,6 +568,32 @@ html, body { background: var(--card-paper); }
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Loading screen: paper over everything until the photos and font are in (set up in the script).
+   While it is up, every animation after it is held at its first frame, so the intro starts on cue. */
+.story-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  background: var(--card-paper);
+  color: var(--card-a);
+  font-family: system-ui, sans-serif;
+  transition: opacity 300ms ease;
+}
+.story-loader p { margin: 0; font-size: 1.1rem; font-weight: 700; opacity: 0.75; }
+.story-loader-track { width: min(16rem, 60vw); height: 4px; border-radius: 2px; background: rgb(38 57 138 / 0.18); overflow: hidden; }
+.story-loader-bar { display: block; height: 100%; background: var(--card-a); transform-origin: left; transform: scaleX(var(--progress, 0)); transition: transform 200ms ease-out; }
+.story-loader.done { opacity: 0; pointer-events: none; }
+.story-loader:not(.done) ~ *,
+.story-loader:not(.done) ~ * * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .story-loader, .story-loader-bar { transition: none; }
 }
 
 /* Photo pile: covers the screen, dims behind the cover title, fades behind the notes.
