@@ -18,9 +18,11 @@ Each team member lists how they used AI tools, milestone by milestone. Charts ma
 
 ## Yiyang Zhang
 
-for milestone 2, I used ChatGPT to get suggestions on optimizing the project's directory structure, translate several technical terms, and rewrite tens of words or sentences in the documentation to improve readability. I also made 5-10 searches using Google Gemini. ChatGPT also helped me for color selection.
+for milestone 2, I used ChatGPT(GPT6.1 Astra or Sol) to get suggestions on optimizing the project's directory structure, translate several technical terms, and rewrite tens of words or sentences in the documentation to improve readability. I also made 5-10 searches using Google Gemini. ChatGPT also helped me for color selection.
 
-For milestone 3, I used ChatGPT to polish the text for description sentences(for grammar and clarity), and I also asked once to ChatGPT to find is there any error in milestone 2 write-up for Q4-Q6, it helped me identify one directory error(adopted), and gave me some improve advises(not adopted because they are not errors). For the charts, I did not use gen AI tools, but I did ask Gemini to search for ~20 coding information and documentation.
+For milestone 3, I used ChatGPT(GPT 6.1 sol) to polish the text for description sentences(for grammar and clarity), and I also asked once to ChatGPT to find is there any error in milestone 2 write-up for Q4-Q6, it helped me identify one directory error(adopted), and gave me some improve advises(not adopted because they are not errors). For the charts, I did not use gen AI tools, but I did ask Gemini to search for ~20 coding information and documentation.
+
+For Milestone 4, I used ChatGPT (GPT 6.1 sol) to get advice on combining the Q4-Q6 pages into an article layout. I also asked for advice about improving chart designs, which details are shown in each Question's page. I also used it to improve the grammar and clarity of the descriptions. I asked ChatGPT to find a NYC restaurant visualization website I had seen before, but it could not find the page. For the charts, I did not use generative AI to write the chart code. I used Gemini in Google Search to look up coding documentation and examples.
 
 ## Yabo Wang
 

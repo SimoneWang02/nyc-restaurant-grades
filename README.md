@@ -73,10 +73,10 @@ observablehq.config.js          site title, sidebar order and stylesheet
 src/custom-style.css            site-wide CSS (Framework defaults plus our tweaks)
 src/index.md                    home page
 src/questions/question-N.md     one page per question (1 to 8)
-src/milestone-2/                Milestone 2 versions of pages that changed later, with their data (Q7, Q8)
+src/milestone-2/                Milestone 2 versions of pages that changed later, with their data (Q4 to Q8)
 src/ai-disclosure.md            AI use by each team member, per milestone
 Milestone1_Proposal.pdf         Milestone 1 proposal
-feedbacks/                      Milestone 1 and 2 feedback from the instructors
+feedbacks/                      Milestone 1 to 3 feedback from the instructors
 docs/                           Milestone 2 write-up for Q4-Q6
 ```
 
@@ -100,7 +100,7 @@ python3 scripts/download-nta-boundaries.py        # 2010 NTA shapes for the Q2 m
 
 ### Q4-Q6 (Yiyang Zhang)
 
-Run after `clean.py`. The scripts use pandas, and the sketch base charts are manually created with matplotlib (`pip install pandas matplotlib`), then hand-drawn in Milestone 1.
+Run after `clean.py`. The scripts use pandas, and the sketch base charts are manually created with matplotlib (`pip install pandas matplotlib`), then hand-drawn in Milestone 2.
 
 ```bash
 python3 scripts/download-nta-lookup.py                # 2010 NTA code -> name list, saved in data/reference/
@@ -110,14 +110,16 @@ python3 scripts/question-specific/question-6.py       # pest citation rates by N
 python3 scripts/question-specific/plot-q4-q6.py       # base charts for the Milestone 2 sketches, saved to ../q4-q6-figures/
 ```
 
-- Each script writes CSV and JSON files to `src/data/` (`q4-*`, `q5-*`, `q6-*`), which the Q4, Q5 and Q6 pages read. The D3 charts are in those pages.
+- Each script writes CSV and JSON files to `src/data/` (`q4-*`, `q5-*`, `q6-*`), which the Q4, Q5 and Q6 pages read. The D3 charts are in `src/components/`. `q4-flip.js`, `q5-sheet.js` and `q6-maps.js` are new in Milestone 4. `q4.js`, `q5.js` and `q6.js` keep the Milestone 3 charts, the Q4 score chart and the presentation still use them.
 - The Q4 scores, Q5 and Q6 use routine initial inspections from 2023-01-01 to 2026-10-29 (set in `scripts/question-specific/common.py`). The Q4 grade cards use each branch's current grade, same as Q2.
-- A score over 13 counts as a missed A, in the Q4 score chart and the Q5 scatter.
+- A score over 13 counts as a missed A, in the Q4 charts and the Q5 scatter.
 - Q6 compares groups with at least 30 inspections (`MIN_INSPECTIONS` in `question-6.py`). Unknown, Other and Bottled Beverages are not cuisines, so they are left out of the cuisine comparison.
-- The Q6 map uses `src/data/nta-2010.json`, the same shapes as the Q2 map.
+- The Q6 maps use `src/data/nta-2010.json`, the same shapes as the Q2 map.
 - The NTA names come from DCP's [2010 Census Tracts](https://data.cityofnewyork.us/City-Government/2010-Census-Tracts/bmjq-373p) table (`ntacode`, `ntaname`), downloaded on 2026-11-02.
 - `data/manual/q4-name-decisions.csv` lists the 12 chain names we checked by hand, with a reason and a source link for each.
 - The Milestone 2 write-up for these questions is kept in [docs/Milestone2_Q4-Q6_draft.md](docs/Milestone2_Q4-Q6_draft.md).
+- The Milestone 2 pages for Q4, Q5 and Q6 and their data are kept unchanged in `src/milestone-2/`. The Milestone 3 versions are kept at [commit 7d99b2b](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/7d99b2b7810f15eaac4526d9d70e6e9bf1f7dbe1/src/questions). Each page links to both at the bottom.
+- The charts are drawn at the width of the page. On a phone the wide charts scroll sideways.
 
 ### Q7-Q8 (Yabo Wang)
 

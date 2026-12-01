@@ -109,7 +109,7 @@ export function gradeDots(data, highlight) {
   return container.node();
 }
 
-export function scoreBars(scores, allScores, scoreSummary) {
+export function scoreBars(scores, allScores, scoreSummary, pageWidth = 900) {
   const maxScore = 45;
   const bin = s => Math.min(s, maxScore);
   const chains = ["Starbucks", "McDonald's", "Dunkin"];
@@ -132,7 +132,8 @@ export function scoreBars(scores, allScores, scoreSummary) {
 
 
 
-  const width = 900;
+  // const width = 900;
+  const width = Math.max(pageWidth, 640);  // as wide as the page, but at least 640
   const marginLeft = 140;
   const marginRight = 240;
   const rowHeight = 100;
@@ -147,9 +148,17 @@ export function scoreBars(scores, allScores, scoreSummary) {
 
 
   const container = d3.create("div").style("position", "relative");
-  const svg = container.append("svg")
+  container.append("div").attr("class", "q4-legend").html(`
+    <span><svg width="14" height="14"><rect width="14" height="14" fill="#2b59c3"/></svg> 13 or less, an A right away</span>
+    <span><svg width="14" height="14"><rect width="14" height="14" fill="#3a9d5d"/></svg> 14 to 27, B range</span>
+    <span><svg width="14" height="14"><rect width="14" height="14" fill="#f29d38"/></svg> 28 or more, C range</span>`);
+    // <span><svg width="14" height="14"><rect width="14" height="14" fill="#f29d38"/></svg> 14 or more, missed the A</span>
+  const svg = container.append("div").attr("class", "q4-scroll").append("svg")
       .attr("viewBox", [0, 0, width, height])
+      .attr("role", "img")
+      .attr("aria-label", "Bar charts of first inspection scores for Starbucks, McDonald's, Dunkin and all restaurants. Blue bars are 13 points or less, green bars 14 to 27 and orange bars 28 or more. Dunkin has more green and orange than the other two chains, and the city has the most.")
       .style("width", "100%")
+      .style("min-width", "640px")
       .style("font", "12px sans-serif");
   const tip = container.append("div").attr("class", "q4-tip");
 
@@ -171,7 +180,8 @@ export function scoreBars(scores, allScores, scoreSummary) {
         .attr("y", d => y(d.share))
         .attr("width", x.bandwidth())
         .attr("height", d => y(0) - y(d.share))
-        .attr("fill", d => d.score <= 13 ? "#2b59c3" : "#f29d38")
+        // .attr("fill", d => d.score <= 13 ? "#2b59c3" : "#f29d38")
+        .attr("fill", d => d.score <= 13 ? "#2b59c3" : d.score <= 27 ? "#3a9d5d" : "#f29d38")  // same colors as the back of the cards
         .attr("opacity", isCity ? 0.55 : 1)
         .on("mouseenter", (event, d) => {
           tip.style("opacity", 1).html(`<b>${d.row.name}</b><br>Score ${d.score}${d.score === maxScore ? " or more" : ""}: ${d3.format(",")(d.n)} first inspections, ${d3.format(".1%")(d.share)}`);
