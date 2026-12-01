@@ -107,6 +107,8 @@
 .q1-caption {
   color: var(--theme-foreground-muted);
   font-size: 13px;
+  border-left: 2px solid var(--color-accent);
+  padding-left: 10px;
 }
 .q1-overview-hint {
   fill: var(--theme-foreground-muted);

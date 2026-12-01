@@ -85,6 +85,8 @@
 .q2-caption {
   color: var(--theme-foreground-muted);
   font-size: 13px;
+  border-left: 2px solid var(--color-accent);
+  padding-left: 10px;
 }
 /* Back button: the same look as the grade buttons and the Q1 view buttons */
 .q2-back {
