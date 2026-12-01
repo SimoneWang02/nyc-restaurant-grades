@@ -15,13 +15,15 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
         "Not Yet Graded": "count_not_graded"
     };
 
-    // One hue per grade, light (low share) to dark (high share)
+    // One hue per grade, light (low share) to dark (high share), matching the grade-card colors of Q1, Q4 and Q7:
+    // A blue, B green, C orange, Grade Pending purple. Not Yet Graded has no letter, so it is gray, starting darker
+    // than the near-white hatched areas so the two don't mix
     const colorsOf = {
         "A": d3.interpolateBlues,
-        "B": d3.interpolateOranges,
-        "C": d3.interpolateReds,
+        "B": d3.interpolateGreens,
+        "C": d3.interpolateOranges,
         "Grade Pending": d3.interpolatePurples,
-        "Not Yet Graded": d3.interpolateGreens
+        "Not Yet Graded": t => d3.interpolateGreys(0.25 + 0.75 * t)
     };
 
     const column = columnOf[grade];

@@ -105,6 +105,9 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
     const maxScore = d3.max(data, d => d.score);
     const countOf = new Map(data.map(d => [d.score, d.count]));
     const isA = d => d.score <= cutoff;
+    const cCutoff = 27;  // 14 to 27 would be a B, 28 or more a C, if the visit were graded
+    // Grade-card colors shared with Q4 and Q7: A blue, B green, C orange
+    const rangeClass = d => isA(d) ? "q1-a" : d.score <= cCutoff ? "q1-b" : "q1-c";
 
     const container = d3.create("div")
         .attr("class", "q1-chart");
@@ -116,7 +119,7 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
     const legend = controls.append("div")
         .attr("class", "q1-legend");
 
-    for (const [className, label] of [["q1-a", "0-13: A on the spot"], ["q1-no-a", "14 or more: no A at this visit"]]) {
+    for (const [className, label] of [["q1-a", "0-13: A on the spot"], ["q1-b", "14-27: no A yet, would be a B"], ["q1-c", "28 or more: no A yet, would be a C"]]) {
         const item = legend.append("span");
 
         item.append("span")
@@ -156,6 +159,9 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
         .attr("class", "q1-grid");
 
     const barsGroup = chart.append("g");
+
+    const cRangeGroup = chart.append("g")
+        .attr("class", "q1-c-line");
 
     const cutoffGroup = chart.append("g")
         .attr("class", "q1-cutoff");
@@ -219,7 +225,8 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
             .html("<strong>Score " + d.score + "</strong><br>"
                 + format(d.count) + (d.count === 1 ? " first inspection (" : " first inspections (")
                 + (d.count > 0 && d.count / total < 0.001 ? "<0.1%" : percent(d.count / total)) + ")<br>"
-                + (isA(d) ? "A on the spot" : "No A at this visit, a re-inspection follows"));
+                + (isA(d) ? "A on the spot"
+                    : "No A at this visit (" + (d.score <= cCutoff ? "B" : "C") + " range), a re-inspection follows"));
     }
 
     function hideTooltip() {
@@ -265,7 +272,7 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
         barsGroup.selectAll("path")
             .data(shown, d => d.score)
             .join("path")
-            .attr("class", d => isA(d) ? "q1-a" : "q1-no-a")
+            .attr("class", rangeClass)
             .attr("d", barPath);
 
         // Hover targets cover the whole column, so short and empty bars are easy to hit.
@@ -310,6 +317,27 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
             .attr("text-anchor", textOnLeft ? "end" : "start")
             .attr("font-weight", (d, i) => i === 0 ? "bold" : "normal")
             .text(d => d);
+
+        // A lighter line where the B range ends and the C range starts, below the A cutoff labels
+        const cLineShown = low <= cCutoff && high >= cCutoff + 1;
+        const cLineX = cLineShown ? x(cCutoff + 1) : 0;
+        const cTextOnLeft = cLineX > innerDims.width - 110;
+
+        cRangeGroup.selectAll("line")
+            .data(cLineShown ? [cLineX] : [])
+            .join("line")
+            .attr("x1", d => d)
+            .attr("x2", d => d)
+            .attr("y1", 0)
+            .attr("y2", innerDims.height);
+
+        cRangeGroup.selectAll("text")
+            .data(cLineShown ? ["C range from 28"] : [])
+            .join("text")
+            .attr("x", cTextOnLeft ? cLineX - 6 : cLineX + 6)
+            .attr("y", 57)
+            .attr("text-anchor", cTextOnLeft ? "end" : "start")
+            .text(d => d);
     }
 
     // Overview strip with every score, and a brush that picks the scores shown above
@@ -339,7 +367,7 @@ export function scoreHistogramBrush(data, {width, q1, height = 500}) {
     overview.selectAll("rect")
         .data(data.filter(d => d.count > 0))
         .join("rect")
-        .attr("class", d => isA(d) ? "q1-a" : "q1-no-a")
+        .attr("class", rangeClass)
         .attr("x", d => overviewX(d.score))
         .attr("y", d => overviewY(d.count))
         .attr("width", Math.max(0.5, overviewX(1) - overviewX(0) - 0.5))

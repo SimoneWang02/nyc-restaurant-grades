@@ -1,10 +1,10 @@
 ---
-title: 2. A grades by neighborhood
+title: 2. A Grades by Neighborhood
 ---
 
 # How much does the share of A grades vary by borough and neighborhood?
 
-Most New York restaurants post an A, and from far away every borough looks about the same. Click a borough to see its neighborhoods, and the share starts to spread out.
+[Q1](./question-1) showed that most first inspections already land in the A range. Count the card each restaurant posts now, after any re-inspection, and even more show an A. From far away every borough looks about the same. Click a borough to see its neighborhoods, and the share starts to spread out.
 
 ```js
 const boroughs = FileAttachment("/data/q2-boro.csv").csv({typed: true});
@@ -134,13 +134,13 @@ const highestEveryBoroughHas = d3.min(d3.rollup(coloredByA, v => d3.max(v, share
 
 ## Answer
 
-Not much by borough, and much more by neighborhood. Every borough has both low-A and high-A neighborhoods: each has at least one at or below ${percent(lowestEveryBoroughHas)} A and one at or above ${percent(highestEveryBoroughHas)}, so the borough averages hide the differences inside them. Even among neighborhoods with 100 or more restaurants, the share runs from ${percent(shareA(largeByA[0]))} in ${largeByA[0].nta_name} to ${percent(shareA(largeByA.at(-1)))} in ${largeByA.at(-1).nta_name}, so the spread is not only small samples. The map shows where an A is more or less common, not why: neighborhoods also differ in their mix of cuisines (Q3) and kinds of restaurants, and a posted grade can come from an inspection months or years ago.
+Not much by borough, and much more by neighborhood. Every borough has both low-A and high-A neighborhoods: each has at least one at or below ${percent(lowestEveryBoroughHas)} A and one at or above ${percent(highestEveryBoroughHas)}, so the borough averages hide the differences inside them. Even among neighborhoods with 100 or more restaurants, the share runs from ${percent(shareA(largeByA[0]))} in ${largeByA[0].nta_name} to ${percent(shareA(largeByA.at(-1)))} in ${largeByA.at(-1).nta_name}, so the spread is not only small samples. The map shows where an A is more or less common, not why: neighborhoods also differ in their mix of cuisines ([Q3](./question-3)) and kinds of restaurants, and a posted grade can come from an inspection months or years ago.
 
 <div class="article-note">
 
 ---
 
-Turn off **Article Mode** in the sidebar to see how this page was made: the data steps, the sketches and drafts, the changes since Milestone 3 and the AI disclosure. Each team member's AI use is also on the [AI Disclosure](../ai-disclosure) page.
+Turn off **Article Mode** in the sidebar to see how this page was made: the data steps, the sketch and any drafts, the changes since Milestone 3 and the AI disclosure. Each team member's AI use is also on the [AI Disclosure](../ai-disclosure) page.
 
 </div>
 
@@ -148,7 +148,7 @@ Turn off **Article Mode** in the sidebar to see how this page was made: the data
 
 ## Changes Since Milestone 3
 
-The data are the same as in Milestone 3, and the Milestone 3 feedback had no changes for this question. The map can now be used with a keyboard and screen reader, gray areas are hatched, tooltips stay on touch screens, and the grade and back buttons match the Q1 view buttons. The page now reads as an article: the map and its findings come first, a short note explains what the grade cards mean and that closed restaurants are not in the data, and an Answer section replies to the question. The data steps, the tables, the chart sketch, this section and the AI disclosure are hidden in Article Mode.
+The data are the same as in Milestone 3, and the Milestone 3 feedback had no changes for this question. The map can now be used with a keyboard and screen reader, gray areas are hatched, tooltips stay on touch screens, the grade and back buttons match the Q1 view buttons, and the grade colors match the grade cards on the other pages (A blue, B green, C orange). The page now reads as an article: the map and its findings come first, a short note explains what the grade cards mean and that closed restaurants are not in the data, and an Answer section replies to the question. The data steps, the tables, the chart sketch, this section and the AI disclosure are hidden in Article Mode.
 
 <div class="warning" label="AI Disclosure">
   I asked Claude (Opus 5.5) to make this map. Claude wrote its code (the borough zoom, the color scales and legend, the tooltip and the grade buttons). Claude also built the 2010 NTA boundary file and the gray-area and summary columns in the data processing. For Milestone 4, Claude reorganized this page into an article and drafted the "What the grades mean here" note and the "Answer" and "Changes Since Milestone 3" sections, which I reviewed and edited. After a review by Claude subagents, Claude also made the fixes I chose: keyboard and screen-reader access to the zoom, tooltips that stay on touch and flip at the right edge, hatched gray areas, and grade and back buttons in the same style as Q1.

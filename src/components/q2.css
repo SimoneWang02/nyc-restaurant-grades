@@ -2,7 +2,7 @@
   position: relative;
   font: 12px var(--sans-serif);
   max-width: 100%;
-  --q2-gray: #dcdcdc;
+  --q2-gray: #f6f6f6;  /* near white with gray stripes: no share, unlike the gray Not Yet Graded scale */
   --q2-gray-line: #a8a8a8;
 }
 .q2-map svg {

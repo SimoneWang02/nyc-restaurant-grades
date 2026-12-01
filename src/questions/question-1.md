@@ -72,9 +72,9 @@ import {scoreHistogram, scoreHistogramBrush} from "../components/q1.js";
 display(scoreHistogramBrush(scores, {width, q1}));
 ```
 
-<p class="q1-caption">Routine first inspections (Cycle Inspection / Initial Inspection) from ${q1.start} to ${q1.end}, n = ${d3.format(",")(q1.inspections)}, from the ${q1.snapshot.match(/\d{4}-\d{2}-\d{2}/)[0]} snapshot. The city's file keeps about three years of inspections, so the first year is only partly covered.</p>
+<p class="q1-caption">${d3.format(",")(q1.inspections)} routine first inspections ("Cycle Inspection / Initial Inspection") from ${q1.start} to ${q1.end}, from the ${q1.snapshot.match(/\d{4}-\d{2}-\d{2}/)[0]} snapshot. The city's file keeps about three years of inspections, so the first year is only partly covered.</p>
 
-The top chart opens on scores 0 to 50 with the A cutoff marked. Drag across the strip below it to see other scores, or use the buttons to jump back to the cutoff or to all scores. The y-axis rescales to the scores shown, so the high scores stay readable. Hover a bar for its count and its share of all first inspections.
+The top chart opens on scores 0 to 50 with the A cutoff marked. Bars past the cutoff get no letter at that visit: green ones would be a B and orange ones a C. Drag across the strip below it to see other scores, or use the buttons to jump back to the cutoff or to all scores. The y-axis rescales to the scores shown, so the high scores stay readable. Hover a bar for its count and its share of all first inspections.
 
 ## What It Shows
 
@@ -87,7 +87,7 @@ const shareCRange = d3.sum(scores.filter(d => d.score >= 28), d => d.count) / q1
 
 - **Most first inspections are in the A range:** ${d3.format(".0%")(q1.share_a_range)} of the ${d3.format(",")(q1.inspections)} first inspections score 13 or less. The most common score is ${mostCommon.score} (${d3.format(",")(mostCommon.count)} first inspections).
 - **A sharp drop at the cutoff:** ${d3.format(",")(q1.count_13)} first inspections score 13, the last A score, but only ${d3.format(",")(q1.count_14)} score 14, the first score that misses an A: 13 is about ${Math.round(q1.count_13 / q1.count_14)} times as common as 14. After 14 the counts climb back up (15: ${d3.format(",")(countOf.get(15))}, 16: ${d3.format(",")(countOf.get(16))}), so 14 is a dip, not the start of a smooth decline.
-- **A long tail:** ${d3.format(".0%")(shareCRange)} of first inspections score 28 or more, which would be a C if graded, and the highest score is ${q1.max_score}. A first inspection that misses an A doesn't get a letter yet: the restaurant is inspected again (Q7 follows what happens next).
+- **A long tail:** ${d3.format(".0%")(shareCRange)} of first inspections score 28 or more, which would be a C if graded, and the highest score is ${q1.max_score}. A first inspection that misses an A doesn't get a letter yet: the restaurant is inspected again ([Q7](./question-7) follows what happens next).
 
 ## Why the Drop at 14?
 
@@ -105,7 +105,7 @@ A restaurant earns its A by scoring 13 or less, either at its first inspection o
 
 ---
 
-Turn off **Article Mode** in the sidebar to see how this page was made: the data steps, the sketches and drafts, the changes since Milestone 3 and the AI disclosure. Each team member's AI use is also on the [AI Disclosure](../ai-disclosure) page.
+Turn off **Article Mode** in the sidebar to see how this page was made: the data steps, the sketch and any drafts, the changes since Milestone 3 and the AI disclosure. Each team member's AI use is also on the [AI Disclosure](../ai-disclosure) page.
 
 </div>
 
@@ -113,7 +113,7 @@ Turn off **Article Mode** in the sidebar to see how this page was made: the data
 
 ## Changes Since Milestone 3
 
-The data are the same as in Milestone 3, and the Milestone 3 feedback had no changes for this question. The chart and the page changed. The page now reads as an article: the chart and its findings come first, and the explanation of the drop at 14 moved from the sketch notes into the page. The chart now states its finding in the title, tells readers that a lower score is better, has larger labels, and gives screen readers a one-sentence summary. The data steps, the score table, the chart sketch, my first D3 draft, this section and the AI disclosure are hidden in Article Mode.
+The data are the same as in Milestone 3, and the Milestone 3 feedback had no changes for this question. The chart and the page changed: the bars are now colored by the A, B and C ranges in the team's grade-card colors, and a second line marks where the C range starts. The page now reads as an article: the chart and its findings come first, and the explanation of the drop at 14 moved from the sketch notes into the page. The chart now states its finding in the title, tells readers that a lower score is better, has larger labels, and gives screen readers a one-sentence summary. The data steps, the score table, the chart sketch, my first D3 draft, this section and the AI disclosure are hidden in Article Mode.
 
 <div class="warning" label="AI Disclosure">
   I asked Claude (Opus 5.5) to make this chart as a reference for mine. Claude wrote its code (the overview brush, the cutoff line and labels, the tooltip and the view buttons). For Milestone 4, Claude also reorganized this page into an article and drafted the "Why the Drop at 14?", "Answer" and "Changes Since Milestone 3" sections, which I reviewed and edited. A Claude subagent reviewed the chart, and Claude made the fixes I chose: the title, the x-axis label, the label sizes and the screen-reader summary. A second review led to more fixes: whole-number y-axis ticks, the tooltip wording and touch behavior, readable cutoff labels, a clearer overview strip and view buttons that show the current view.

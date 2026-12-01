@@ -40,13 +40,31 @@
 .q1-buttons {
   display: flex;
 }
+/* grade-card colors shared with Q4 and Q7: A blue, B green, C orange */
 .q1-chart .q1-a {
-  fill: var(--color-accent);
-  background: var(--color-accent);
+  fill: #2b59c3;
+  background: #2b59c3;
 }
-.q1-chart .q1-no-a {
-  fill: #eb6834;
-  background: #eb6834;
+.q1-chart .q1-b {
+  fill: #3a9d5d;
+  background: #3a9d5d;
+}
+.q1-chart .q1-c {
+  fill: #f29d38;
+  background: #f29d38;
+}
+/* where the C range starts: lighter than the red A cutoff, which stays the main line */
+.q1-c-line line {
+  stroke: var(--theme-foreground-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.q1-c-line text {
+  fill: var(--theme-foreground-muted);
+  paint-order: stroke;
+  stroke: var(--theme-background);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 .q1-chart path.q1-faded {
   fill: var(--theme-foreground-faint);

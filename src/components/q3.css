@@ -1,6 +1,6 @@
 .q3-boxplot {
   position: relative;
-  font: 11px var(--sans-serif);
+  font: 12px var(--sans-serif);
   max-width: 100%;
 }
 .q3-boxplot svg {
@@ -32,7 +32,7 @@
 .q3-column-header {
   font-weight: bold;
 }
-/* red so the cutoff stands out from the blue boxes and the gray whiskers */
+/* red so the cutoff stands out from the blue boxes and the gray whiskers; the same red as on Q1 */
 .q3-cutoff {
   stroke: #d32f2f;
   stroke-width: 2;
@@ -49,7 +49,8 @@
 .q3-hover-target {
   fill: transparent;
 }
-.q3-row:hover .q3-hover-target {
+.q3-row:hover .q3-hover-target,
+.q3-row:focus-visible .q3-hover-target {
   fill: var(--theme-foreground);
   fill-opacity: 0.05;
 }
@@ -88,4 +89,11 @@
 .q3-caption {
   color: var(--theme-foreground-muted);
   font-size: 13px;
+}
+.q3-row:focus {
+  outline: none;
+}
+.q3-row:focus-visible .q3-hover-target {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
 }

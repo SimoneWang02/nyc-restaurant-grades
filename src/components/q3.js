@@ -8,7 +8,7 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
 
     const sortOf = {
         "Median score": (a, b) => d3.ascending(a.median, b.median) || d3.descending(a.count, b.count),
-        "First inspections": (a, b) => d3.descending(a.count, b.count),
+        "First inspections": (a, b) => d3.descending(a.count, b.count) || d3.ascending(a.cuisine, b.cuisine),
         "Cuisine name": (a, b) => d3.ascending(a.cuisine, b.cuisine)
     };
 
@@ -82,8 +82,11 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
     const chartSvg = container.append("svg")
         .attr("width", dims.width)
         .attr("height", dims.height)
-        .attr("role", "img")
-        .attr("aria-label", "Box plot of first-inspection scores for " + rows.length + " cuisines, sorted by " + sortBy.toLowerCase());
+        .attr("role", "group")
+        .attr("aria-label", "Box plot of first-inspection scores for " + rows.length + " cuisines, sorted by " + sortBy.toLowerCase()
+            + ". Medians go from " + d3.min(rows, d => d.median) + " to " + d3.max(rows, d => d.median)
+            + ", and in " + rows.filter(d => d.percentile_25 <= 13 && d.percentile_75 >= 14).length
+            + " cuisines the middle half of the scores crosses the A cutoff. Tab through the rows to hear each cuisine's numbers.");
 
     const tooltip = container.append("div")
         .attr("class", "q3-tooltip")
@@ -139,7 +142,7 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
         .attr("x", countX)
         .attr("y", -32)
         .attr("text-anchor", "end")
-        .text(compact ? "Count" : "First Inspections");
+        .text(compact ? "Count" : "First inspections");
 
     chart.append("text")
         .attr("class", "q3-column-header")
@@ -148,13 +151,16 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
         .attr("text-anchor", "end")
         .text("Outliers");
 
-    // One group per cuisine
+    // One group per cuisine; each row can take keyboard focus and is read as one line of numbers
     const rowGroups = chart.append("g")
         .selectAll("g")
         .data(rows)
         .join("g")
         .attr("class", "q3-row")
-        .attr("transform", d => "translate(0, " + y(d.cuisine) + ")");
+        .attr("transform", d => "translate(0, " + y(d.cuisine) + ")")
+        .attr("tabindex", 0)
+        .attr("role", "img")
+        .attr("aria-label", d => plainText(rowText(d)));
 
     // Invisible full-width rectangle, so the whole row reacts to hover
     rowGroups.append("rect")
@@ -170,7 +176,8 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
         .attr("y", y.bandwidth() / 2)
         .attr("dy", "0.35em")
         .attr("text-anchor", "end")
-        .text(d => shortName(d.cuisine));
+        .text(d => shortName(d.cuisine))
+        .call(label => label.filter(d => shortName(d.cuisine) !== d.cuisine).append("title").text(d => d.cuisine));
 
     // Whisker line and its two caps
     rowGroups.append("line")
@@ -198,13 +205,6 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
         .attr("height", y.bandwidth())
         .attr("fill", d => color(d.count));
 
-    // Median tick, a bit taller than the box so it shows on light and dark boxes
-    rowGroups.append("line")
-        .attr("class", "q3-median")
-        .attr("x1", d => x(d.median))
-        .attr("x2", d => x(d.median))
-        .attr("y1", -2)
-        .attr("y2", y.bandwidth() + 2);
 
     // Counts written next to each row
     rowGroups.append("text")
@@ -223,18 +223,52 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
         .attr("text-anchor", "end")
         .text(d => outliersText(d));
 
-    // Hover: fade the other rows and show the numbers of this one
+    // Hover or keyboard focus: fade the other rows and show the numbers of this one
     rowGroups
         .on("pointerenter", (event, d) => {
-            rowGroups.classed("q3-faded", row => row !== d);
+            highlight(d);
+            showTooltip(event, rowText(d));
         })
         .on("pointermove", (event, d) => showTooltip(event, rowText(d)))
-        .on("pointerleave", () => {
-            rowGroups.classed("q3-faded", false);
-            hideTooltip();
-        });
+        // On touch, pointerleave fires as soon as the finger lifts: keep the numbers until the next tap
+        .on("pointerleave", event => { if (event.pointerType !== "touch") clearHighlight(); })
+        .on("mousedown", event => event.preventDefault())  // a click doesn't focus the row: the focus outline is for the keyboard
+        .on("focus", (event, d) => {
+            highlight(d);
+            placeTooltip(margin.left + x(d.percentile_75) + chartSvg.node().offsetLeft,
+                margin.top + y(d.cuisine) + y.bandwidth() + chartSvg.node().offsetTop, rowText(d));
+        })
+        .on("blur", clearHighlight);
 
     cutoffLine.raise();
+
+    // Median ticks above the cutoff line, so the many medians at exactly 13 stay visible next to it.
+    // Each tick is a bit taller than the box so it shows on light and dark boxes
+    const medianLines = chart.append("g")
+        .attr("pointer-events", "none")
+        .selectAll("line")
+        .data(rows)
+        .join("line")
+        .attr("class", "q3-median")
+        .attr("x1", d => x(d.median))
+        .attr("x2", d => x(d.median))
+        .attr("y1", d => y(d.cuisine) - 2)
+        .attr("y2", d => y(d.cuisine) + y.bandwidth() + 2);
+
+    function highlight(d) {
+        rowGroups.classed("q3-faded", row => row !== d);
+        medianLines.classed("q3-faded", row => row !== d);
+    }
+
+    function clearHighlight() {
+        rowGroups.classed("q3-faded", false);
+        medianLines.classed("q3-faded", false);
+        hideTooltip();
+    }
+
+    function plainText(html) {
+        return html.replace(/<br>/g, ". ").replace(/<[^>]+>/g, "");
+    }
 
     function shortName(name) {
         const maxLength = compact ? 16 : 30;
@@ -259,12 +293,20 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
 
     function showTooltip(event, html) {
         const [pointerX, pointerY] = unscaledPointer(event, container.node());
+        placeTooltip(pointerX, pointerY, html);
+    }
+
+    // Below and right of the point, or left of it when it would run past the right edge
+    function placeTooltip(pointX, pointY, html) {
+        // Measure at the left edge, so the old position can't squeeze the width
+        tooltip.html(html).style("left", "0px").style("opacity", 1);
+
+        const tooltipWidth = tooltip.node().offsetWidth;
+        const left = pointX + 14 + tooltipWidth > dims.width ? pointX - 14 - tooltipWidth : pointX + 14;
 
         tooltip
-            .style("opacity", 1)
-            .style("left", Math.max(0, Math.min(pointerX + 14, dims.width - 260)) + "px")
-            .style("top", (pointerY + 16) + "px")
-            .html(html);
+            .style("left", Math.max(0, left) + "px")
+            .style("top", (pointY + 16) + "px");
     }
 
     function hideTooltip() {
