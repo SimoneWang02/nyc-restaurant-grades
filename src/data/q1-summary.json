@@ -9,5 +9,18 @@
  "count_13": 4677,
  "count_14": 199,
  "share_a_range": 0.600248,
- "max_score": 157
+ "max_score": 157,
+ "max_score_restaurant": {
+  "name": "Tal Bagels",
+  "building": "2446",
+  "street": "Broadway",
+  "boro": "Manhattan",
+  "date": "2026-07-17",
+  "violations": 18,
+  "closed": true,
+  "next": {
+   "date": "2026-07-24",
+   "score": 6
+  }
+ }
 }

@@ -9,8 +9,9 @@ Run from the repo root: python3 scripts/question-specific/question-1.py
 """
 
 import json
+from string import capwords
 
-from common import END, FIRST_INSPECTION, OUT_DIR, START, read, save, snapshot
+from common import END, FIRST_INSPECTION, KEY, OUT_DIR, START, read, save, snapshot
 
 inspections = read("inspections")
 print(f"Read {len(inspections):,} inspections")
@@ -36,7 +37,40 @@ scores = (
 )
 assert scores["count"].sum() == len(first), "score counts don't add up"
 
-# 4. Save the counts, and the numbers the page quotes
+# 4. Fun fact: the restaurant behind the highest first-inspection score, and what happened next.
+# A tie goes to whichever row idxmax meets first, fine for a fun fact
+top = first.loc[first["score"].idxmax()]
+restaurant = read("restaurants").set_index("camis").loc[top["camis"]]
+violations = read("violations")
+same_inspection = (violations[KEY] == top[KEY]).all(axis=1)
+# The next routine visit that didn't (re-)close it: the reopening if it was closed,
+# otherwise just its next scored inspection. None if the snapshot has no later visit yet
+later = inspections[
+    (inspections["camis"] == top["camis"])
+    & (inspections["inspection_date"] > top["inspection_date"])
+    & inspections["inspection_type"].str.startswith("Cycle Inspection")
+    & ~inspections["action"].str.contains("closed", case=False)
+    & (inspections["score"] != "")
+].sort_values("inspection_date")
+next_visit = None
+if len(later):
+    following = later.iloc[0]
+    next_visit = {
+        "date": following["inspection_date"],
+        "score": int(float(following["score"])),
+    }
+max_score_restaurant = {
+    "name": capwords(restaurant["dba"]),
+    "building": restaurant["building"],
+    "street": capwords(restaurant["street"]),
+    "boro": restaurant["boro"],
+    "date": top["inspection_date"],
+    "violations": int(same_inspection.sum()),
+    "closed": "Closed by DOHMH" in top["action"],
+    "next": next_visit,
+}
+
+# 5. Save the counts, and the numbers the page quotes
 save(scores, "q1-scores.csv")
 count_at = scores.set_index("score")["count"]
 summary = {
@@ -51,6 +85,7 @@ summary = {
     "count_14": int(count_at.get(14, 0)),
     "share_a_range": round(float(count_at.loc[:13].sum()) / len(first), 6),
     "max_score": int(scores["score"].max()),
+    "max_score_restaurant": max_score_restaurant,
 }
 (OUT_DIR / "q1-summary.json").write_text(json.dumps(summary, indent=1))
 print(json.dumps(summary, indent=1))

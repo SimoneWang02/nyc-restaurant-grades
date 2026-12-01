@@ -83,11 +83,16 @@ The top chart opens on scores 0 to 50 with the A cutoff marked. Bars past the cu
 const countOf = new Map(scores.map(d => [d.score, d.count]));
 const mostCommon = d3.greatest(scores, d => d.count);
 const shareCRange = d3.sum(scores.filter(d => d.score >= 28), d => d.count) / q1.inspections;
+const topRestaurant = q1.max_score_restaurant;
 ```
 
 - **Most first inspections are in the A range:** ${d3.format(".0%")(q1.share_a_range)} of the ${d3.format(",")(q1.inspections)} first inspections score 13 or less. The most common score is ${mostCommon.score} (${d3.format(",")(mostCommon.count)} first inspections).
 - **A sharp drop at the cutoff:** ${d3.format(",")(q1.count_13)} first inspections score 13, the last A score, but only ${d3.format(",")(q1.count_14)} score 14, the first score that misses an A: 13 is about ${Math.round(q1.count_13 / q1.count_14)} times as common as 14. After 14 the counts climb back up (15: ${d3.format(",")(countOf.get(15))}, 16: ${d3.format(",")(countOf.get(16))}), so 14 is a dip, not the start of a smooth decline.
 - **A long tail:** ${d3.format(".0%")(shareCRange)} of first inspections score 28 or more, which would be a C if graded, and the highest score is ${q1.max_score}. A first inspection that misses an A doesn't get a letter yet: the restaurant is inspected again ([Q7](./question-7) follows what happens next).
+
+<div class="tip" label="Fun fact">
+  The highest first-inspection score, ${q1.max_score}, went to ${topRestaurant.name} at ${topRestaurant.building} ${topRestaurant.street}, ${topRestaurant.boro}, on ${topRestaurant.date}: ${topRestaurant.violations} violations in one visit${topRestaurant.closed ? ", and the Health Department closed it that day" : ""}.${topRestaurant.next ? ` It ${topRestaurant.closed ? "reopened" : "was inspected again"} on ${topRestaurant.next.date}, with a score of ${topRestaurant.next.score}.` : ""} A score belongs to one visit, not to the restaurant for good.
+</div>
 
 ## Why the Drop at 14?
 
