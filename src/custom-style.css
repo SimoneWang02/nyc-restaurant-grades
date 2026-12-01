@@ -118,3 +118,46 @@ h2 {
 :root:not(.article-mode) .article-note {
 	display: none;
 }
+
+/* Inputs.radio drawn as a segmented control, the same look as the Q1 view buttons (add the class "segmented" to the input).
+	 The radio inputs stay in the page (visually hidden), so arrow keys and screen readers still work */
+.segmented > div {
+	display: flex;
+	flex-wrap: wrap;
+}
+form.segmented > div > label {
+	margin: 0;
+	padding: 4px 10px;
+	border: 1px solid var(--theme-foreground-faint);
+	background: var(--theme-background);
+	color: var(--theme-foreground);
+	cursor: pointer;
+}
+form.segmented > div > label + label {
+	border-left: none;
+}
+form.segmented > div > label:first-child {
+	border-radius: 4px 0 0 4px;
+}
+form.segmented > div > label:last-child {
+	border-radius: 0 4px 4px 0;
+}
+form.segmented > div > label:hover {
+	background: var(--theme-background-alt);
+}
+form.segmented > div > label:has(input:checked) {
+	border-color: var(--color-accent);
+	background: var(--color-accent);
+	color: white;
+}
+form.segmented > div > label:has(input:focus-visible) {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}
+.segmented input[type="radio"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+}

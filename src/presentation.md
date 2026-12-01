@@ -498,6 +498,8 @@ let current = show(fromHash());
 
 function onKey(event) {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
+  // A chart already handled the key (Enter or Space on a map borough)
+  if (event.defaultPrevented) return;
   if (event.target.closest("input, textarea, select")) return;
   // Space on a focused link or button activates it instead of moving the deck
   if (event.key === " " && event.target.closest("a, button")) return;

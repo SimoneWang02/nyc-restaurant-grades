@@ -4,7 +4,30 @@ title: 2. A grades by neighborhood
 
 # How much does the share of A grades vary by borough and neighborhood?
 
-A map of New York showing the share of restaurants with an A in each neighborhood. Zoom in from boroughs to neighborhoods to see where an A is more or less common.
+Most New York restaurants post an A, and from far away every borough looks about the same. Click a borough to see its neighborhoods, and the share starts to spread out.
+
+```js
+const boroughs = FileAttachment("/data/q2-boro.csv").csv({typed: true});
+const nta = FileAttachment("/data/q2-nta.csv").csv({typed: true});
+const q2 = FileAttachment("/data/q2-summary.json").json();
+const format = d3.format(",");
+
+// Readable column names for the tables below
+const header = {
+  nta: "NTA",
+  nta_name: "Name",
+  gray_reason: "Gray on the map because",
+  boro: "Borough",
+  count_A: "A",
+  count_B: "B",
+  count_C: "C",
+  count_grade_pending: "Grade Pending",
+  count_not_graded: "Not Yet Graded",
+  total_count: "Total"
+};
+```
+
+<div class="process">
 
 ## Data Transformation
 
@@ -33,27 +56,6 @@ Besides A, B and C, the data also has N (not yet graded), Z (grade pending) and 
 
 **Who is on the map:** ${format(q2.with_grade)} restaurants have a grade in the ${q2.snapshot.match(/\d{4}-\d{2}-\d{2}/)[0]} snapshot. ${format(q2.no_nta)} have no NTA and are left out, so the map and both tables count **${format(q2.on_map)} restaurants**. ${q2.ntas_colored} of the ${q2.ntas} NTAs are colored. The other ${q2.ntas_gray_park + q2.ntas_gray_airport + q2.ntas_gray_too_few} are gray (${q2.ntas_gray_park} parks and cemeteries, ${q2.ntas_gray_airport} airport, ${q2.ntas_gray_too_few} with fewer than ${q2.min_restaurants} restaurants) and hold ${format(q2.restaurants_in_gray_ntas)} restaurants, which still count in their borough.
 
-```js
-const boroughs = FileAttachment("/data/q2-boro.csv").csv({typed: true});
-const nta = FileAttachment("/data/q2-nta.csv").csv({typed: true});
-const q2 = FileAttachment("/data/q2-summary.json").json();
-const format = d3.format(",");
-
-// Readable column names for the tables below
-const header = {
-  nta: "NTA",
-  nta_name: "Name",
-  gray_reason: "Gray on the map because",
-  boro: "Borough",
-  count_A: "A",
-  count_B: "B",
-  count_C: "C",
-  count_grade_pending: "Grade Pending",
-  count_not_graded: "Not Yet Graded",
-  total_count: "Total"
-};
-```
-
 ## Grades by Borough
 
 ```js
@@ -65,8 +67,6 @@ display(Inputs.table(boroughs, {layout: "auto", header}))
 ```js
 display(Inputs.table(nta, {layout: "auto", header}))
 ```
-
-<div class="process">
 
 ## Chart Sketch
 A map of New York where each area is colored by the share of its restaurants that have the selected grade. Darker means a higher share. The radio buttons on the right pick the grade (A, B, C or Pending), and the color scale on the left shows which share each color stands for. The map starts with the boroughs and you can zoom in to see the neighborhoods (NTAs). Parks, cemeteries and NTAs with fewer than 20 restaurants are gray, because their share would be based on too few restaurants to compare.
@@ -83,32 +83,30 @@ A map of New York where each area is colored by the share of its restaurants tha
     </ul>
 </div>
 
-</div>
-
 ## D3 Chart (made by Claude)
+
+</div>
 
 ```js
 const ntaShapes = FileAttachment("/data/nta-2010.json").json();
 ```
 
 ```js
-const grade = view(Inputs.radio(["A", "B", "C", "Grade Pending", "Not Yet Graded"], {label: "Share of restaurants with", value: "A"}));
+// Native radio buttons, drawn as one segmented control like the Q1 view buttons (custom-style.css)
+const gradeInput = Inputs.radio(["A", "B", "C", "Grade Pending", "Not Yet Graded"], {label: "Grade", value: "A"});
+gradeInput.classList.add("segmented");
+const grade = view(gradeInput);
 ```
 
 ```js
 display(gradeMap(ntaShapes, nta, boroughs, {width, grade, minRestaurants: q2.min_restaurants}));
 ```
 
-<p class="q2-caption">${format(q2.on_map)} restaurants with an NTA, each counted by its most recent graded inspection (the grade definition above), from the ${q2.snapshot.match(/\d{4}-\d{2}-\d{2}/)[0]} snapshot. ${format(q2.no_nta)} restaurants without an NTA are not on the map.</p>
+<p class="q2-caption">${format(q2.on_map)} restaurants with a neighborhood code, each counted by the grade card it posts now, from the ${q2.snapshot.match(/\d{4}-\d{2}-\d{2}/)[0]} snapshot. ${format(q2.no_nta)} restaurants without a neighborhood code are not on the map.</p>
 
-- The radio buttons pick the grade. Darker means a higher share of restaurants with that grade.
-- Each grade has its own color scale, from its lowest to its highest NTA share, and the legend shows the numbers. The boroughs and the neighborhoods use the same scale, so a color means the same share at every zoom level.
-- Click a borough to zoom in to its neighborhoods (NTAs), and click another borough to move there. Click the button or the water to go back to all boroughs.
-- Hover an area to see its share and counts. Gray areas are parks, cemeteries and the airports, or NTAs with fewer than ${q2.min_restaurants} restaurants.
+Pick a grade to color the map by its share: darker means more restaurants with that grade, and each grade has its own scale. Click a borough (or Tab to it and press Enter) to zoom in to its neighborhoods, and click the water or the button to zoom back out. Hover an area for its share and counts. Gray areas are parks, cemeteries, the airports, or neighborhoods with fewer than ${q2.min_restaurants} restaurants.
 
-<div class="warning" label="AI Disclosure">
-  I asked Claude (Opus 5.5) to make this map. Claude wrote its code (the borough zoom, the color scales and legend, the tooltip and the grade buttons). Claude also built the 2010 NTA boundary file and the gray-area and summary columns in the data processing.
-</div>
+**What the grades mean here:** each restaurant counts with the card it posts now, the grade of its most recent graded inspection. Not Yet Graded mostly means a new restaurant that missed an A at its first inspection and waits for a re-inspection. Grade Pending mostly means a restaurant contesting a B or C at a hearing. Restaurants that closed are not in the city's data, so they are not on the map.
 
 ```js
 import {gradeMap} from "../components/q2.js";
@@ -123,11 +121,39 @@ const coloredByA = d3.sort(nta.filter(d => !d.gray_reason), d => d.count_A / d.t
 const shareA = row => row.count_A / row.total_count;
 const shareC = row => row.count_C / row.total_count;
 const percent = d3.format(".1%");
+// Neighborhoods with enough restaurants that a few can't move the share much
+const largeByA = coloredByA.filter(d => d.total_count >= 100);
+// Every borough has a neighborhood below the highest of the borough minimums, and one above the lowest of the maximums
+const lowestEveryBoroughHas = d3.max(d3.rollup(coloredByA, v => d3.min(v, shareA), d => d.boro).values());
+const highestEveryBoroughHas = d3.min(d3.rollup(coloredByA, v => d3.max(v, shareA), d => d.boro).values());
 ```
 
 - **The boroughs are close:** the share of restaurants with an A goes from ${percent(shareA(boroughsByA[0]))} in ${boroughsByA[0].boro} to ${percent(shareA(boroughsByA.at(-1)))} in ${boroughsByA.at(-1).boro}.
-- **Neighborhoods vary more:** among the ${q2.ntas_colored} colored NTAs, the middle half have between ${percent(d3.quantile(coloredByA, 0.25, shareA))} and ${percent(d3.quantile(coloredByA, 0.75, shareA))} A. The lowest is ${coloredByA[0].nta_name} (${percent(shareA(coloredByA[0]))} of ${coloredByA[0].total_count} restaurants) and the highest is ${coloredByA.at(-1).nta_name} (${percent(shareA(coloredByA.at(-1)))} of ${coloredByA.at(-1).total_count}). Many of the extremes have only a few dozen restaurants, where a few restaurants move the share a lot.
-- **C is rare everywhere:** between ${percent(d3.min(boroughs, shareC))} and ${percent(d3.max(boroughs, shareC))} of the restaurants in each borough post a C. Most restaurants without an A post a B, Grade Pending or Not Yet Graded.
-- **Where, not why:** the map shows where grades differ, not what causes it. Neighborhoods also differ in their mix of cuisines (Q3) and kinds of restaurants, and a current grade can come from an inspection months or years ago.
+- **Neighborhoods vary more:** among the ${q2.ntas_colored} colored neighborhoods, half of them have between ${percent(d3.quantile(coloredByA, 0.25, shareA))} and ${percent(d3.quantile(coloredByA, 0.75, shareA))} of their restaurants at an A. The lowest is ${coloredByA[0].nta_name} (${percent(shareA(coloredByA[0]))} of ${coloredByA[0].total_count} restaurants) and the highest is ${coloredByA.at(-1).nta_name} (${percent(shareA(coloredByA.at(-1)))} of ${coloredByA.at(-1).total_count}). Many of the extremes have only a few dozen restaurants, where a few restaurants move the share a lot.
+- **C is rare in every borough:** between ${percent(d3.min(boroughs, shareC))} and ${percent(d3.max(boroughs, shareC))} of the restaurants in each borough post a C. Most restaurants without an A post a B, Grade Pending or Not Yet Graded.
+
+## Answer
+
+Not much by borough, and much more by neighborhood. Every borough has both low-A and high-A neighborhoods: each has at least one at or below ${percent(lowestEveryBoroughHas)} A and one at or above ${percent(highestEveryBoroughHas)}, so the borough averages hide the differences inside them. Even among neighborhoods with 100 or more restaurants, the share runs from ${percent(shareA(largeByA[0]))} in ${largeByA[0].nta_name} to ${percent(shareA(largeByA.at(-1)))} in ${largeByA.at(-1).nta_name}, so the spread is not only small samples. The map shows where an A is more or less common, not why: neighborhoods also differ in their mix of cuisines (Q3) and kinds of restaurants, and a posted grade can come from an inspection months or years ago.
+
+<div class="article-note">
+
+---
+
+Turn off **Article Mode** in the sidebar to see how this page was made: the data steps, the sketches and drafts, the changes since Milestone 3 and the AI disclosure. Each team member's AI use is also on the [AI Disclosure](../ai-disclosure) page.
+
+</div>
+
+<div class="process">
+
+## Changes Since Milestone 3
+
+The data are the same as in Milestone 3, and the Milestone 3 feedback had no changes for this question. The map can now be used with a keyboard and screen reader, gray areas are hatched, tooltips stay on touch screens, and the grade and back buttons match the Q1 view buttons. The page now reads as an article: the map and its findings come first, a short note explains what the grade cards mean and that closed restaurants are not in the data, and an Answer section replies to the question. The data steps, the tables, the chart sketch, this section and the AI disclosure are hidden in Article Mode.
+
+<div class="warning" label="AI Disclosure">
+  I asked Claude (Opus 5.5) to make this map. Claude wrote its code (the borough zoom, the color scales and legend, the tooltip and the grade buttons). Claude also built the 2010 NTA boundary file and the gray-area and summary columns in the data processing. For Milestone 4, Claude reorganized this page into an article and drafted the "What the grades mean here" note and the "Answer" and "Changes Since Milestone 3" sections, which I reviewed and edited. After a review by Claude subagents, Claude also made the fixes I chose: keyboard and screen-reader access to the zoom, tooltips that stay on touch and flip at the right edge, hatched gray areas, and grade and back buttons in the same style as Q1.
+</div>
+
+</div>
 
 <link rel="stylesheet" href="../components/q2.css">

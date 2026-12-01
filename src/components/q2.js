@@ -75,6 +75,7 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
         .text("Gray: park, cemetery or airport, or fewer than " + minRestaurants + " restaurants");
 
     const backButton = controls.append("button")
+        .attr("class", "q2-back")
         .attr("type", "button")
         .text("Back to all boroughs")
         .on("click", () => zoomTo(null));
@@ -82,8 +83,35 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
     const chartSvg = container.append("svg")
         .attr("width", dims.width)
         .attr("height", dims.height)
-        .attr("role", "img")
-        .attr("aria-label", "Map of New York City colored by the share of restaurants with grade " + grade);
+        .attr("role", "group")
+        .attr("aria-label", "Map of New York City colored by the share of restaurants with grade " + grade
+            + ". Tab to a borough and press Enter to see its neighborhoods, Escape to go back.")
+        .on("keydown", event => {
+            if (event.key !== "Escape" || !mapState.borough) return;
+            const leftBorough = mapState.borough;
+            zoomTo(null);
+            // Keyboard users land back on the borough they left
+            boroughPaths.filter(d => d.row.boro === leftBorough).node().focus({preventScroll: true});
+        });
+
+    // 6: gray areas are hatched, so they don't read as a low share; the stripes are rescaled on zoom
+    const hatch = chartSvg.append("defs")
+        .append("pattern")
+        .attr("id", "q2-gray-hatch")
+        .attr("patternUnits", "userSpaceOnUse")
+        .attr("width", 6)
+        .attr("height", 6)
+        .attr("patternTransform", "rotate(45) scale(1)");
+
+    hatch.append("rect")
+        .attr("width", 6)
+        .attr("height", 6)
+        .attr("fill", "var(--q2-gray)");
+
+    hatch.append("line")
+        .attr("y2", 6)
+        .attr("stroke", "var(--q2-gray-line)")
+        .attr("stroke-width", 2);
 
     const tooltip = container.append("div")
         .attr("class", "q2-tooltip")
@@ -109,9 +137,14 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
         .join("path")
         .attr("class", "q2-nta")
         .attr("d", path)
-        .attr("fill", d => isColored(d.row) ? color(shareOf(d.row)) : "var(--q2-gray)")
+        .attr("fill", d => isColored(d.row) ? color(shareOf(d.row)) : "url(#q2-gray-hatch)")
+        .attr("role", "img")
+        .attr("aria-label", d => plainText(ntaText(d.row)))
         .on("pointerenter pointermove", (event, d) => showTooltip(event, ntaText(d.row)))
-        .on("pointerleave", hideTooltip);
+        .on("pointerleave", hideOnLeave)
+        .on("mousedown", event => event.preventDefault())  // a click doesn't focus the area: the focus outline is for the keyboard
+        .on("focus", (event, d) => showTooltipAt(d, ntaText(d.row)))
+        .on("blur", hideTooltip);
 
     const boroughPaths = chart.append("g")
         .selectAll("path")
@@ -120,9 +153,21 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
         .attr("class", "q2-borough")
         .attr("d", path)
         .attr("fill", d => color(shareOf(d.row)))
+        .attr("role", "button")
+        .attr("aria-label", d => plainText(boroughText(d.row)))
         .on("click", (event, d) => zoomTo(d.row.boro))
+        .on("keydown", (event, d) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            zoomTo(d.row.boro);
+            // The borough shape is now hidden: move focus to its first neighborhood
+            ntaPaths.filter(nta => nta.row.boro === d.row.boro).node().focus({preventScroll: true});
+        })
         .on("pointerenter pointermove", (event, d) => showTooltip(event, boroughText(d.row)))
-        .on("pointerleave", hideTooltip);
+        .on("pointerleave", hideOnLeave)
+        .on("mousedown", event => event.preventDefault())
+        .on("focus", (event, d) => showTooltipAt(d, boroughText(d.row)))
+        .on("blur", hideTooltip);
 
     function countsText(row) {
         return percent(shareOf(row)) + " " + grade
@@ -131,7 +176,7 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
 
     function boroughText(row) {
         return "<strong>" + row.boro + "</strong><br>" + countsText(row)
-            + "<br><em>Click to see its neighborhoods</em>";
+            + "<br><em>Click or press Enter to see its neighborhoods</em>";
     }
 
     function ntaText(row) {
@@ -142,19 +187,45 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
 
     function showTooltip(event, html) {
         const [pointerX, pointerY] = unscaledPointer(event, container.node());
+        placeTooltip(pointerX, pointerY, html);
+    }
+
+    // Keyboard focus: show the tooltip at the area's center, in the current zoom
+    function showTooltipAt(feature, html) {
+        const [centerX, centerY] = currentTransform.apply(path.centroid(feature));
+        // The tooltip is placed in the container, where the map starts below the legend row
+        placeTooltip(centerX + chartSvg.node().offsetLeft, centerY + chartSvg.node().offsetTop, html);
+    }
+
+    // Right of the point, or left of it when it would run past the right edge
+    function placeTooltip(pointX, pointY, html) {
+        // Measure at the left edge, so the old position can't squeeze the width
+        tooltip.html(html).style("left", "0px").style("opacity", 1);
+
+        const tooltipWidth = tooltip.node().offsetWidth;
+        const left = pointX + 14 + tooltipWidth > dims.width ? pointX - 14 - tooltipWidth : pointX + 14;
 
         tooltip
-            .style("opacity", 1)
-            .style("left", Math.min(pointerX + 14, dims.width - 260) + "px")
-            .style("top", Math.max(0, pointerY - 60) + "px")
-            .html(html);
+            .style("left", Math.max(0, left) + "px")
+            .style("top", Math.max(0, pointY - 60) + "px");
     }
 
     function hideTooltip() {
         tooltip.style("opacity", 0);
     }
 
+    // On touch, pointerleave fires as soon as the finger lifts: keep the tooltip until the next tap
+    function hideOnLeave(event) {
+        if (event.pointerType !== "touch") hideTooltip();
+    }
+
+    function plainText(html) {
+        return html.replace(/<br>/g, ". ").replace(/<[^>]+>/g, "");
+    }
+
     // Zoom to a borough (its NTAs show, the other boroughs fade) or back to all boroughs (null)
+    let currentTransform = d3.zoomIdentity;
+
     function zoomTo(borough, duration = 750) {
         mapState.borough = borough;
         hideTooltip();
@@ -172,13 +243,25 @@ export function gradeMap(topology, ntaRows, boroughRows, {width, grade, minResta
                 .translate(-(left + right) / 2, -(top + bottom) / 2);
         }
 
+        currentTransform = transform;
+
         chart.transition()
             .duration(duration)
             .attr("transform", transform);
 
-        ntaPaths.classed("q2-hidden", d => d.row.boro !== borough);
+        hatch.transition()
+            .duration(duration)
+            .attr("patternTransform", "rotate(45) scale(" + 1 / transform.k + ")");
+
+        // Only the areas on screen can take keyboard focus
+        ntaPaths
+            .classed("q2-hidden", d => d.row.boro !== borough)
+            .attr("tabindex", d => d.row.boro === borough ? 0 : -1)
+            .attr("aria-hidden", d => d.row.boro === borough ? null : "true");
 
         boroughPaths
+            .attr("tabindex", d => d.row.boro === borough ? -1 : 0)
+            .attr("aria-hidden", d => d.row.boro === borough ? "true" : null)
             .classed("q2-hidden", d => d.row.boro === borough)
             .classed("q2-faded", d => borough !== null && d.row.boro !== borough);
 
