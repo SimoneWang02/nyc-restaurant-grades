@@ -32,6 +32,8 @@ display(Inputs.table(scores, {
 }))
 ```
 
+<div class="process">
+
 ## Chart Sketch
 A bar chart with x-axis representing the scores from 0 to 157 (apparently one restaurant has a score of 157) and a y-axis representing the number of inspections matching the scores. A dashed line between 13 and 14 marks the A cutoff. Hovering a bar shows the count.
 
@@ -64,6 +66,8 @@ display(scoreHistogram(scores, {width, q1}));
 ```js
 import {scoreHistogram, scoreHistogramBrush} from "../components/q1.js";
 ```
+
+</div>
 
 ## D3 Chart (made by Claude)
 ```js

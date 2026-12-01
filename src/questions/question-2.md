@@ -66,6 +66,8 @@ display(Inputs.table(boroughs, {layout: "auto", header}))
 display(Inputs.table(nta, {layout: "auto", header}))
 ```
 
+<div class="process">
+
 ## Chart Sketch
 A map of New York where each area is colored by the share of its restaurants that have the selected grade. Darker means a higher share. The radio buttons on the right pick the grade (A, B, C or Pending), and the color scale on the left shows which share each color stands for. The map starts with the boroughs and you can zoom in to see the neighborhoods (NTAs). Parks, cemeteries and NTAs with fewer than 20 restaurants are gray, because their share would be based on too few restaurants to compare.
 
@@ -79,6 +81,8 @@ A map of New York where each area is colored by the share of its restaurants tha
         <li>Grade Pending and Not Yet Graded are not the same as "unknown", and they are not the same as each other. Not Yet Graded is given at a first inspection, mostly to new restaurants that scored 14 or more and wait for their re-inspection. Grade Pending is given at a re-inspection or a reopening; most of these restaurants scored 14 or more and are contesting their B or C at a hearing.</li>
         <li>Why do the boroughs and the neighborhoods use the same scale? So a color always means the same share. If the borough view had its own scale, small differences between boroughs would look big and the colors would change when you zoom in.</li>
     </ul>
+</div>
+
 </div>
 
 ## D3 Chart (made by Claude)
