@@ -27,8 +27,7 @@ export default {
 	style: "custom-style.css",
 
 	// Article mode: a sidebar toggle that hides the process sections (sketches, first drafts).
-	// To mark a section on any page, wrap it in <div class="process"> with a blank line inside each end.
-	// A classic script, not a module: modules run only after the page is drawn, so the toggle popped in on every page load.
+	// To mark a section on any page, wrap it in <div class="process"> with a blank line inside each end.	// A classic script, not a module: modules run only after the page is drawn, so the toggle popped in on every page load.
 	head: `<script>{
 const root = document.documentElement;
 root.classList.toggle("article-mode", localStorage.getItem("article-mode") !== "off"); // on by default
@@ -64,6 +63,5 @@ document.addEventListener("DOMContentLoaded", () => observer.disconnect()); // p
 // CSS hides <div class="process"> sections; this hides their entries in the Contents list too
 for (const heading of document.querySelectorAll("#observablehq-main .process h2[id]")) {
 	document.querySelector(\`#observablehq-toc a[href="#\${heading.id}"]\`)?.parentElement.classList.add("process");
-}
-</script>`,
+}</script>`,
 };

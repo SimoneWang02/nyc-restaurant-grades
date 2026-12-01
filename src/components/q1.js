@@ -126,9 +126,14 @@ export function scoreHistogramBrush(data, {width, q1}) {
         .attr("class", "q1-buttons");
 
     // Main chart
+    // Screen readers get a one-sentence summary instead of the bars
     const chartSvg = container.append("svg")
         .attr("width", dims.width)
-        .attr("height", dims.height);
+        .attr("height", dims.height)
+        .attr("role", "img")
+        .attr("aria-label", "Bar chart of " + format(total) + " first-inspection scores from " + q1.start + " to " + q1.end
+            + ". A score of 0 to 13 earns an A, and lower is better. " + format(countOf.get(cutoff)) + " first inspections score 13, the last A score, but only "
+            + format(countOf.get(cutoff + 1)) + " score 14. The highest score is " + maxScore + ".");
 
     const chart = chartSvg.append("g")
         .attr("transform", `translate(${margin}, ${margin})`);
@@ -163,7 +168,7 @@ export function scoreHistogramBrush(data, {width, q1}) {
         .attr("y", innerDims.height + margin - 20)
         .attr("font-weight", "bold")
         .attr("text-anchor", "middle")
-        .text("Score");
+        .text("Inspection score (violation points, lower is better)");
 
     chart.append("text")
         .attr("transform", "rotate(-90)")
@@ -171,14 +176,16 @@ export function scoreHistogramBrush(data, {width, q1}) {
         .attr("y", -45)
         .attr("font-weight", "bold")
         .attr("text-anchor", "middle")
-        .text("Number of First-Inspections");
+        .text("Number of first inspections");
 
+    // The title states the finding; phones get the short version so it fits
     chart.append("text")
+        .attr("class", "q1-title")
         .attr("x", innerDims.width / 2)
         .attr("y", -20)
         .attr("font-weight", "bold")
         .attr("text-anchor", "middle")
-        .text("Distribution of First-Inspection Scores (" + q1.start.slice(0, 4) + " - " + q1.end.slice(0, 4) + ")");
+        .text(innerDims.width < 400 ? "Scores pile up below the A cutoff" : "Scores pile up just below the A cutoff, then drop at 14");
 
     // Bars: at most 24px wide, 2px gap, 4px rounded top, square at the baseline
     function barPath(d) {
@@ -296,9 +303,11 @@ export function scoreHistogramBrush(data, {width, q1}) {
     }
 
     // Overview strip with every score, and a brush that picks the scores shown above
+    // Hidden from screen readers: the buttons give the same two views
     const overviewSvg = container.append("svg")
         .attr("width", dims.width)
-        .attr("height", overviewDims.height + 30);
+        .attr("height", overviewDims.height + 30)
+        .attr("aria-hidden", "true");
 
     const overview = overviewSvg.append("g")
         .attr("transform", `translate(${margin}, 4)`);

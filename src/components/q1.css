@@ -8,6 +8,13 @@
   max-width: 100%;
   overflow: visible;
 }
+/* d3 axes default to 10px; 12px matches the legend and buttons */
+.q1-chart svg text {
+  font-size: 12px;
+}
+.q1-chart .q1-title {
+  font-size: 14px;
+}
 .q1-controls {
   display: flex;
   flex-wrap: wrap;
