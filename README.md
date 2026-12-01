@@ -75,7 +75,6 @@ src/index.md                    home page
 src/questions/question-N.md     one page per question (1 to 8)
 src/milestone-2/                Milestone 2 versions of pages that changed later, with their data (Q7, Q8)
 src/ai-disclosure.md            AI use by each team member, per milestone
-src/markdown-cheatsheet.md      Markdown and Framework syntax reference (temporary)
 Milestone1_Proposal.pdf         Milestone 1 proposal
 feedbacks/                      Milestone 1 and 2 feedback from the instructors
 docs/                           Milestone 2 write-up for Q4-Q6
