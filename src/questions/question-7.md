@@ -155,8 +155,7 @@ display(Inputs.table(pairs, {
 </div>
 
 
-<details>
-<summary>Show the D3 code for the three charts</summary>
+The D3 code for the three charts is in [`src/components/q7.js`](https://github.com/SimoneWang02/nyc-restaurant-grades/blob/main/src/components/q7.js).
 
 ```js
 import {cycleOverview, recoveryFlow, waitHistogram} from "../components/q7.js";
@@ -167,8 +166,6 @@ function selectBand(value) {
   bandInput.dispatchEvent(new Event("input", {bubbles: true}));
 }
 ```
-
-</details>
 
 The processed tables and the sketch submitted for Milestone 2 are kept unchanged at [Milestone 2 · Q7](../milestone-2/question-7). The Milestone 3 version of this page is kept at [commit 7d99b2b](https://github.com/SimoneWang02/nyc-restaurant-grades/blob/7d99b2b7810f15eaac4526d9d70e6e9bf1f7dbe1/src/questions/question-7.md).
 
