@@ -76,14 +76,18 @@ export function scoreHistogram(data, {width, q1}) {
 }
 
 // Histogram of scores with an overview strip: brushing the strip picks the scores shown above
-export function scoreHistogramBrush(data, {width, q1}) {
+// The scores shown, kept across re-renders so resizing the window or rotating a phone keeps the zoom.
+// shortcut: one value per page, fine while each page draws this chart once
+let savedRange = null;
+
+export function scoreHistogramBrush(data, {width, q1, height = 500}) {
     const margin = 60;
     const cutoff = 13;
-    const initialRange = [0, 50];
+    const initialRange = savedRange ?? [0, 50];
 
     const dims = {
         width: width,
-        height: 500
+        height: height
     };
 
     const innerDims = {
@@ -210,10 +214,11 @@ export function scoreHistogramBrush(data, {width, q1}) {
 
         tooltip
             .style("opacity", 1)
-            .style("left", Math.min(pointerX + 14, dims.width - 230) + "px")
+            .style("left", Math.min(pointerX + 14, dims.width - 240) + "px")
             .style("top", Math.max(0, pointerY - 70) + "px")
             .html("<strong>Score " + d.score + "</strong><br>"
-                + format(d.count) + " first inspections (" + percent(d.count / total) + ")<br>"
+                + format(d.count) + (d.count === 1 ? " first inspection (" : " first inspections (")
+                + (d.count > 0 && d.count / total < 0.001 ? "<0.1%" : percent(d.count / total)) + ")<br>"
                 + (isA(d) ? "A on the spot" : "No A at this visit, a re-inspection follows"));
     }
 
@@ -223,6 +228,7 @@ export function scoreHistogramBrush(data, {width, q1}) {
     }
 
     function update([low, high]) {
+        hideTooltip();
         const shown = data.filter(d => d.score >= low && d.score <= high);
 
         x.domain(shown.map(d => d.score));
@@ -237,8 +243,11 @@ export function scoreHistogramBrush(data, {width, q1}) {
             .tickValues(shown.map(d => d.score).filter(score => score % tickStep === 0))
             .tickSizeOuter(0));
 
+        // Counts are whole numbers: no 0.2 ticks when the window only has a few inspections
+        const yTicks = y.ticks(5).filter(Number.isInteger);
+
         yAxisGroup.call(d3.axisLeft(y)
-            .ticks(5)
+            .tickValues(yTicks)
             .tickFormat(format)
             .tickSize(0)
             .tickPadding(8));
@@ -246,7 +255,7 @@ export function scoreHistogramBrush(data, {width, q1}) {
         yAxisGroup.select(".domain").remove();
 
         gridGroup.selectAll("line")
-            .data(y.ticks(5))
+            .data(yTicks)
             .join("line")
             .attr("x1", 0)
             .attr("x2", innerDims.width)
@@ -271,7 +280,8 @@ export function scoreHistogramBrush(data, {width, q1}) {
             .attr("fill", "transparent")
             .on("pointerenter.fade", (event, d) => barsGroup.selectAll("path").classed("q1-faded", bar => bar.score !== d.score))
             .on("pointerenter.tip pointermove.tip", showTooltip)
-            .on("pointerleave", hideTooltip);
+            // On touch, pointerleave fires as soon as the finger lifts, so the tooltip stays until the next tap or view
+            .on("pointerleave", event => { if (event.pointerType !== "touch") hideTooltip(); });
 
         // Cutoff line between 13 and 14, with the two counts it separates
         const cutoffShown = low <= cutoff && high >= cutoff + 1;
@@ -306,17 +316,23 @@ export function scoreHistogramBrush(data, {width, q1}) {
     // Hidden from screen readers: the buttons give the same two views
     const overviewSvg = container.append("svg")
         .attr("width", dims.width)
-        .attr("height", overviewDims.height + 30)
+        .attr("height", overviewDims.height + 46)
         .attr("aria-hidden", "true");
 
     const overview = overviewSvg.append("g")
-        .attr("transform", `translate(${margin}, 4)`);
+        .attr("transform", `translate(${margin}, 20)`);
+
+    overview.append("text")
+        .attr("class", "q1-overview-hint")
+        .attr("y", -6)
+        .text("Drag to choose the scores shown above");
 
     const overviewX = d3.scaleLinear()
         .domain([0, maxScore + 1])
         .range([0, innerDims.width]);
 
-    const overviewY = d3.scaleLinear()
+    // Square root, so the long tail of small counts stays visible in the strip
+    const overviewY = d3.scaleSqrt()
         .domain([0, d3.max(data, d => d.count)])
         .range([overviewDims.height, 0]);
 
@@ -362,14 +378,17 @@ export function scoreHistogramBrush(data, {width, q1}) {
     const brush = d3.brushX()
         .extent([[0, 0], [innerDims.width, overviewDims.height]])
         .on("brush end", ({selection, sourceEvent, type}) => {
-            // A click without a drag shows every score
+            // A click without a drag clears the brush: put back the current view
             if (!selection) {
-                brushGroup.call(brush.move, toPixels([0, maxScore]));
+                brushGroup.call(brush.move, toPixels(savedRange ?? initialRange));
                 return;
             }
 
             const range = toScores(selection);
             update(range);
+            savedRange = range;
+            buttons.selectAll("button")
+                .attr("aria-pressed", view => view.range[0] === range[0] && view.range[1] === range[1]);
 
             // Snap the brush to whole scores when the drag ends
             if (type === "end" && sourceEvent) {
@@ -380,12 +399,17 @@ export function scoreHistogramBrush(data, {width, q1}) {
     const brushGroup = overview.append("g")
         .call(brush);
 
-    for (const [label, range] of [["Around the cutoff (0-50)", initialRange], ["All scores (0-" + maxScore + ")", [0, maxScore]]]) {
-        buttons.append("button")
-            .attr("type", "button")
-            .text(label)
-            .on("click", () => brushGroup.transition().duration(400).call(brush.move, toPixels(range)));
-    }
+    const views = [
+        {label: "Around the cutoff (0-50)", range: [0, 50]},
+        {label: "All scores (0-" + maxScore + ")", range: [0, maxScore]}
+    ];
+
+    buttons.selectAll("button")
+        .data(views)
+        .join("button")
+        .attr("type", "button")
+        .text(view => view.label)
+        .on("click", (event, view) => brushGroup.transition().duration(400).call(brush.move, toPixels(view.range)));
 
     brushGroup.call(brush.move, toPixels(initialRange));
 

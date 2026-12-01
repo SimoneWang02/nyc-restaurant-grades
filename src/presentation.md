@@ -232,7 +232,7 @@ const closureTopLabel = (codes.find(d => d.code === q8.top_code)?.label ?? q8.to
 <section class="step">
   <p class="step-kicker">The first visit, Q1</p>
   <h2>First-inspection scores pile up right at the A cutoff</h2>
-  <div class="step-chart"><div class="step-chart-inner">${scoreHistogramBrush(scores, {width: stageWidth, q1})}</div></div>
+  <div class="step-chart"><div class="step-chart-inner">${scoreHistogramBrush(scores, {width: stageWidth, q1, height: 400})}</div></div>
   <p class="step-text">${format(q1.count_13)} first inspections land exactly on 13, the last A score, but only ${format(q1.count_14)} on 14. The data show the drop, not why. Only ${percent(q1.share_a_range)} of first visits earn an A on the spot, against the ${percent(cityShareA)} of windows that show one. The rest get no letter yet, only a second visit.</p>
 </section>
 
