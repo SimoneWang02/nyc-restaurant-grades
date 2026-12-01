@@ -4,9 +4,13 @@
   border-left: 2px solid #d64550;
   padding-left: 10px;
 }
+.q5-scroll {
+  overflow-x: auto;
+}
 .q5-legend {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   font-size: 12px;
   margin-bottom: 4px;
 }
@@ -14,6 +18,36 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+.q5-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.q5-themes button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #d8cdbd;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: #444;
+  font: 13px sans-serif;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.q5-themes button.on {
+  background: #22223b;
+  border-color: #22223b;
+  color: white;
+}
+.q5-themes button.on svg * {
+  fill: white;
+  stroke: white;
+}
+.q5-legend svg {
+  flex: none;
 }
 .q5-tip {
   position: absolute;

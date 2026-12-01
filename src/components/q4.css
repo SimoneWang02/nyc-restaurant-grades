@@ -4,6 +4,48 @@
   border-left: 2px solid #2b59c3;
   padding-left: 10px;
 }
+.q4-scroll {
+  overflow-x: auto;
+}
+.q4-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.q4-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.q4-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 15px;
+  border-radius: 2px;
+}
+.q4-wall .q4-legend {
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+}
+.q4-flip-buttons {
+  display: inline-flex;
+  border: 1px solid #2b59c3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.q4-flip-buttons button {
+  border: none;
+  background: white;
+  color: #2b59c3;
+  font: 600 13px sans-serif;
+  padding: 7px 16px;
+  cursor: pointer;
+}
+.q4-flip-buttons button.on {
+  background: #2b59c3;
+  color: white;
+}
 .q4-tip {
   position: absolute;
   pointer-events: none;
