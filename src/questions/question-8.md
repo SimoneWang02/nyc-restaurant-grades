@@ -1,5 +1,5 @@
 ---
-title: 8. Closures and reopening
+title: 8. Closures and Reopening
 ---
 
 # Which restaurants get closed, and how long does it take them to reopen?

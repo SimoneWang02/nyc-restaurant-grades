@@ -1,0 +1,71 @@
+code,category,level_1,level_2,level_3,level_4,level_5,description
+02A,Critical,,,,10,28,Food not cooked to required minimum internal temperature.
+02B,Critical,7,8,9,10,28,Hot TCS food item not held at or above 140 °F.
+02C,Critical,5,6,7,8,,Hot TCS food item that has been cooked and cooled is being held for service without first being reheated to 165º F or above within 2 hours.
+02D,Critical,5,6,7,8,,Commercially processed pre-cooked TCS in hermetically sealed containers and precooked TCS in intact packages from non-retail food processing establishments not heated to 140 °F within 2 hours of removal from container or package.
+02E,Critical,5,6,,,,"Whole frozen poultry or poultry breasts, other than a single portion, cooked frozen or partially thawed."
+02F,Critical,5,,,,,"Meat, fish, molluscan shellfish, unpasteurized raw shell eggs, poultry or other TCS offered or served raw or undercooked and written notice not provided to consumer."
+02G,Critical,7,8,9,10,28,Cold TCS food item held above 41 °F; smoked or processed fish held above 38 °F; intact raw eggs held above 45 °F; or reduced oxygen packaged (ROP) TCS foods held above required temperatures except during active necessary preparation.
+02H,Critical,7,8,9,10,28,"After cooking or removal from hot holding, TCS food not cooled by an approved method whereby the internal temperature is reduced from 140 °F to 70 °F or less within 2 hours, and from 70 °F to 41 °F or less within 4 additional hours."
+02I,Critical,5,6,7,8,,TCS food removed from cold holding or prepared from or combined with ingredients at room temperature not cooled by an approved method to 41 °F or below within 4 hours.
+02J,Critical,7,8,9,10,28,ROP TCS foods not cooled by an approved method as specified in approved HACCP plan.
+03A,Critical,,,,10,28,"Food, prohibited, from unapproved or unknown source, home canned or home prepared. Animal slaughtered, butchered or dressed (eviscerated, skinned) in establishment. Reduced Oxygen Packaged (ROP) fish not frozen before processing. ROP food prepared on premises transported to another site."
+03B,Critical,,,,10,28,"Shellfish not from approved source, not or improperly tagged/labeled; tags not retained for 90 days."
+03C,Critical,7,8,9,10,28,"Unclean or cracked whole eggs or unpasteurized liquid, frozen or powdered eggs kept or used."
+03D,Critical,7,8,9,10,28,"Food package (including canned food product or hermetically sealed container) not in good condition to the degree contents are not suitable for human consumption. Package is swollen, leaking or rusted, without “DO NOT USE” label or not segregated from consumable food items."
+03E,Critical,,,,10,28,No or inadequate potable water supply. Water or ice not potable or from unapproved source. Bottled water not NY State certified. Cross connection in potable water supply system.
+03F,Critical,,,,10,28,Unpasteurized milk or milk product (except certain aged cheese) served.
+03G,Critical,5,6,7,8,,Raw fruit or vegetable not properly washed prior to cutting or serving.
+03I,Critical,,,,10,28,"Juice packaged on premises with no or incomplete label, no warning statement"
+04A,Critical,,,,,10,Food Protection Certificate (FPC) not held by manager or supervisor of food operations.
+04B,Critical,,,,10,28,Food worker or vendor working or is knowingly or negligently permitted to work in FSE while afflicted with infected wound or reportable communicable disease. No spitting allowed. Spitting anywhere in the establishment is prohibited.
+04C,Critical,7,8,9,10,28,Food worker/food vendor does not use utensil or other barrier to eliminate bare hand contact with food that will not receive adequate additional heat treatment.
+04D,Critical,,,,10,28,"Food worker/food vendor does not wash hands thoroughly after using the toilet, or after coughing, sneezing, smoking, eating, preparing raw foods or otherwise contaminating hands or does not change gloves when required; Worker fails to refrain from smoking or being fully clothed in clean outer garments."
+04E,Critical,7,8,9,10,28,Toxic chemical or pesticide improperly stored or used such that food contamination may occur.
+04F,Critical,,,,10,28,"Food preparation area, food storage area, or other area used by employees or patrons, contaminated by sewage or liquid waste."
+04G,Critical,,,,10,28,Unprotected TCS food re-served.
+04H,Critical,7,8,9,10,28,"Raw, cooked or prepared food is adulterated, contaminated, cross-contaminated, or not discarded in accordance with HACCP plan."
+04I,Critical,5,6,7,8,,Non-TCS food that has been served to the public being re-served. (Does not apply to wrapped foods where the wrapper seal has not been broken or opened).
+04J,Critical,5,,,,,"Properly scaled and calibrated thermometer or thermocouple not provided or not readily accessible in food preparation and hot/cold holding areas to measure temperatures of TCS foods during cooking, cooling, reheating, and holding."
+04K,Critical,5,6,7,8,28,Evidence of rats or live rats in establishment's food or non-food areas.
+04L,Critical,5,6,7,8,28,Evidence of mice or live mice in establishment's food or non-food areas.
+04M,Critical,5,6,7,8,28,Live roaches in facility's food or non-food area.
+04N,Critical,5,6,7,8,28,"Filth flies or food/refuse/sewage associated with (FRSA) flies or other nuisance pests in establishment’s food and/or non-food areas. FRSA flies include house flies, blow flies, bottle flies, flesh flies, drain flies, Phorid flies and fruit flies."
+04O,Critical,5,6,7,8,,Live animal other than fish in tank or service animal present in facility’s food or non-food area.
+04P,Critical,,,,10,28,"Food containing a prohibited substance held, kept, offered, prepared, processed, packaged, or served."
+05A,Critical,,,,10,28,"Sewage disposal system is not provided, improper, inadequate or unapproved."
+05B,Critical,,,,10,28,Harmful noxious gas or vapor detected. Carbon Monoxide (CO) level exceeds nine (9) ppm
+05C,Critical,7,8,9,10,28,"Food contact surface, refillable, reusable containers, or equipment improperly constructed, placed or maintained. Unacceptable material used. Culinary sink or other acceptable method not provided for washing food."
+05D,Critical,,,,10,28,"No hand washing facility in or adjacent to toilet room or within 25 feet of a food preparation, food service or ware washing area. Hand washing facility not accessible, obstructed or used for non-hand washing purposes. No hot and cold running water or water at inadequate pressure. No soap or acceptable hand-drying device."
+05E,Critical,,,,10,28,"Toilet facility not provided for employees or for patrons when required. Shared patron-employee toilet accessed through kitchen, food prep or storage area or utensil washing area."
+05F,Critical,,,,10,28,"Insufficient or no hot holding, cold storage or cold holding equipment provided to maintain Time/Temperature Control for Safety Foods (TCS) at required temperatures"
+05G,Critical,,,,10,28,"Separate, enclosed, properly equipped and sized cleaning and service area not provided in mobile food commissary; street, sidewalk used for cleaning units."
+05H,Critical,,,,10,28,No approved written standard operating procedure for avoiding contamination by refillable returnable containers.
+05I,Critical,,,,10,28,Refrigeration used to implement HACCP plan for ROP foods not equipped with an electronic system that continuously monitors time and temperature.
+06A,Critical,5,6,7,8,,Personal cleanliness is inadequate. Outer garment soiled with possible contaminant. Effective hair restraint not worn where required. Jewelry worn on hands or arms. Fingernail polish worn or fingernails not kept clean and trimmed.
+06B,Critical,5,6,7,8,,"Tobacco or electronic cigarette use, eating, or drinking from open container in food preparation, food storage or dishwashing area."
+06C,Critical,5,6,7,8,,"Food, supplies, or equipment not protected from potential source of contamination during storage, preparation, transportation, display, service or from customer’s refillable, reusable container. Condiments not in single-service containers or dispensed directly by the vendor."
+06D,Critical,5,6,7,8,,"Food contact surface not properly washed, rinsed and sanitized after each use and following any activity when contamination may have occurred."
+06E,Critical,5,6,7,8,,"Sanitized equipment or utensil, including in-use food dispensing utensil, improperly used or stored."
+06F,Critical,5,6,7,,,"Wiping cloths not stored clean and dry, or in a sanitizing solution, between uses."
+06G,Critical,,,,10,28,HACCP plan not approved or approved HACCP plan not maintained on premises.
+06H,Critical,,,,,28,Records and logs not maintained to show that approved HACCP plan has been properly implemented.
+06I,Critical,,,,10,28,Food not labeled in accordance with the approved HACCP plan
+06J,Critical,5,6,7,8,,"Refillable, reusable beverage container filled with TCS foods."
+07A,Critical,,,,,28,Duties of an officer of the Department interfered with or obstructed.
+08A,General,,,4,5,,"Establishment is not free of harborage or conditions conducive to rodents, insects or other pests."
+08B,General,2,,,,,"Garbage receptacle not pest or water resistant, with tight-fitting lids, and covered except while in active use. Garbage receptacle and cover not cleaned after emptying and prior to reuse. Garbage, refuse and other solid and liquid waste not collected, stored, removed and disposed of so as to prevent a nuisance."
+08C,General,2,3,4,5,28,"Pesticide not properly labeled or used by unlicensed individual. Pesticide, other toxic chemical improperly used/stored. Unprotected, unlocked bait station used."
+09A,General,2,3,4,5,,"Swollen, leaking, rusted or otherwise damaged canned food to be returned to distributor not segregated from intact product and clearly labeled DO NOT USE"
+09B,General,2,3,4,5,,Thawing procedure improper.
+09C,General,2,3,4,5,,"Design, construction, materials used or maintenance of food contact surface improper. Surface not easily cleanable, sanitized and maintained."
+09D,General,2,3,4,5,,Food service operation occurring in room or area used as living or sleeping quarters.
+09E,General,2,,,,,Wash hands sign not posted near or above hand washing sink.
+10A,General,2,3,4,5,,"Toilet facility not maintained or provided with toilet paper, waste receptacle or self-closing door."
+10B,General,2,3,4,5,28,Anti-siphonage or back-flow prevention device not provided where required; equipment or floor not properly drained; sewage disposal system in disrepair or not functioning properly. Condensation or liquid waste improperly disposed of.
+10C,General,2,3,4,5,,"Lighting inadequate; permanent lighting not provided in food preparation areas, ware washing areas, and storage rooms. Shatterproof bulb or shield to prevent broken glass from falling into food or onto surfaces, not installed."
+10D,General,2,3,4,5,,"Mechanical or natural ventilation not provided, inadequate, improperly installed, in disrepair or fails to prevent and control excessive build-up of grease, heat, steam condensation, vapors, odors, smoke or fumes."
+10E,General,2,3,4,5,,"Accurate thermometer not provided or properly located in refrigerated, cold storage or hot holding equipment"
+10F,General,2,3,4,5,,"Non-food contact surface or equipment made of unacceptable material, not kept clean, or not properly sealed, raised, spaced or movable to allow accessibility for cleaning on all sides, above and underneath the unit."
+10G,General,,,,5,,"Dishwashing and ware washing: Cleaning and sanitizing of tableware, including dishes, utensils, and equipment deficient."
+10H,General,2,3,4,5,,"Single service article not provided. Single service article reused or not protected from contamination when transported, stored, dispensed. Drinking straws not completely enclosed in wrapper or dispensed from a sanitary device."

@@ -1,5 +1,5 @@
 ---
-title: 4. Chain restaurants
+title: 4. Chain Restaurants
 ---
 
 # Do branches of the same chain get similar grades?

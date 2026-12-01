@@ -1,5 +1,5 @@
 ---
-title: 7. Recovering from a missed A
+title: 7. Recovering from a Missed A
 ---
 
 # Do restaurants that miss an A on the first inspection recover at the re-inspection?
