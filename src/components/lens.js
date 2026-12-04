@@ -505,7 +505,7 @@ export function magnifyingGlass(wall, cover, wrap) {
     if (reduceMotion.matches) return (canvas.hidden = true);
     backdrop = 0;
     cover.classList.add("leaving");
-    move({from: atRest, to: awayPose(), duration: 550, handEasing: easeIn, turnEasing: easeInOut, titleShown: fadeOut, done: () => {
+    move({from: atRest, to: awayPose(), duration: 450, handEasing: easeIn, turnEasing: easeInOut, titleShown: fadeOut, done: () => {
       title.style.opacity = "";
       cover.classList.remove("leaving");
       canvas.hidden = true;
