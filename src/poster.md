@@ -523,23 +523,22 @@ function posterCuisines() {
   <p class="panel-why"><b>Why it matters:</b> what a restaurant serves says little too. In ${straddling} of ${q3.cuisines} cuisines, the middle half of scores crosses from A into B.</p>
 </section>
 <section class="panel panel-end">
-  <div class="end-text">
-    <h2>What an A tells you: the last graded visit, not the whole record</h2>
+  <h2>What an A tells you: the last graded visit, not the whole record</h2>
     <ul>
       <li>About one in ${Math.round(1 / secondTryShare)} A's took a second inspection, months after the first.</li>
       <li>The card doesn't show what the inspector found, or whether the kitchen was closed in between.</li>
       <li>Chain, neighborhood and cuisine move the A rate a little, but say little about one kitchen.</li>
     </ul>
-    <p class="end-action">Before you walk in, look the restaurant up on <b>ABCEats</b>, the city's inspection lookup: it lists every inspection, not just the last one.<span class="end-url">a816-health.nyc.gov/ABCEatsRestaurants</span></p>
-  </div>
-  <div class="end-qr">
-    <figure class="qr qr-main">
+  <div class="end-divider" role="separator"></div>
+  <div class="end-actions">
+    <p class="end-action"><b>Before you walk in,</b> look the restaurant up on <b>ABCEats</b>, the city's inspection lookup: it lists every inspection, not just the last one.<span class="end-url">a816-health.nyc.gov/<wbr>ABCEatsRestaurants</span></p>
+    <figure class="qr">
       <img src="./images/qr-violations.svg" alt="QR code linking to the violation points page">
-      <figcaption><b>How many points is each violation worth?</b><span>simonewang02.github.io/<wbr>nyc-restaurant-grades/<wbr>violations</span></figcaption>
+      <figcaption><b>How many points is each violation worth?</b></figcaption>
     </figure>
-    <figure class="qr qr-site">
+    <figure class="qr">
       <img src="./images/qr-site.svg" alt="QR code linking to the project site">
-      <figcaption><b>The full analysis</b><span>simonewang02.github.io/<wbr>nyc-restaurant-grades</span></figcaption>
+      <figcaption><b>The full analysis</b></figcaption>
     </figure>
   </div>
 </section>
@@ -743,20 +742,20 @@ invalidation.then(() => observer.disconnect());
 .share-other { background: var(--neutral); color: var(--ink); }
 
 /* The conclusion, an action, and the QR codes close the last row */
-.panel-end { background: var(--card-a); color: #fff; flex-direction: row; gap: 0.25in; }
-.end-text { flex: 1; display: flex; flex-direction: column; gap: 0.1in; }
+/* Conclusion: the takeaway across the full width, then one row of next steps */
+.panel-end { background: var(--card-a); color: #fff; gap: 0.15in; }
 .panel-end h2 { color: #fff; font-size: 28pt; margin: 0; }
 .panel-end ul { margin: 0; padding-left: 1.1em; font-size: 20pt; }
 .panel-end li + li { margin-top: 0.08in; }
 .end-url { display: block; font-size: 14pt; opacity: 0.85; margin-top: 0.03in; }
-.end-action { font-size: 18pt; margin-top: 0.2in !important; padding-top: 0.12in; border-top: 2px solid rgb(255 255 255 / 0.4); }
-.end-qr { flex: none; width: 2.5in; display: flex; flex-direction: column; justify-content: space-between; gap: 0.3in; }
-.qr { margin: 0; display: flex; flex-direction: column; gap: 0.06in; }
-.qr img { display: block; background: #fff; }
-.qr-main img { width: 2.1in; height: 2.1in; }
-.qr-site img { width: 1.6in; height: 1.6in; }
-.qr figcaption { font: inherit; font-size: 16pt; line-height: 1.2; color: #fff; }
-.qr figcaption span { display: block; margin-top: 0.03in; font-size: 14pt; opacity: 0.9; }
+/* Next steps: the ABCEats action across the width, then the two QR codes side by side, captions beside them */
+/* The divider takes equal free space above and below it */
+.end-divider { flex: none; height: 0; margin: auto 0; border-top: 2px solid rgb(255 255 255 / 0.4); }
+.end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in 0.3in; }
+.end-action { grid-column: 1 / -1; font-size: 18pt; margin: 0 !important; line-height: 1.3; }
+.qr { margin: 0; display: flex; align-items: center; gap: 0.15in; min-width: 0; }
+.qr img { display: block; flex: none; width: 1.6in; height: 1.6in; background: #fff; }
+.qr figcaption { font: inherit; font-size: 18pt; line-height: 1.25; color: #fff; }
 
 /* ---- The charts, restyled for print ---- */
 /* One typeface everywhere, axis ticks included */
