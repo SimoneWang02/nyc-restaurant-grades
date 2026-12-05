@@ -8,7 +8,6 @@ The arc is a reveal in three layers. It starts at the A in the window (79% of re
 
 ## 1. Cover: Behind the A
 - "Every New Yorker has walked past one of these. What does an A in the window really tell you?"
-- The byline (team, course, term) sits in the bottom-right corner.
 
 ## 2. Four in five New York restaurant windows show an A. Here's what the card leaves out.
 - The card is close to the default, yet 59% of restaurants have missed an A at least once since 2023 (per inspection, about 40% miss; step 7 reconciles the two). So the question is what the card leaves out.
@@ -82,8 +81,10 @@ The arc is a reveal in three layers. It starts at the A in the window (79% of re
 - Yet 12 of these 14 (51 of all 57) straddle the 13-point line; only Donuts and Hamburgers sit at or under it. The cuisine tells you little about the restaurant in front of you.
 - Layer 3's answer, the same one the last slide gives: neither where nor what tells you about this kitchen. (These are associations, not causes.)
 
-## 18. So what does an A tell you?
-- An A shows how the last graded inspection went, not whether the first one failed. 59% of restaurants have missed an A since 2023 (step 7), and nearly one in four A's took a second inspection (step 8).
-- While a restaurant waits for that second inspection, a median of 4 months, the window keeps the old card (steps 4 and 9). That's why the call to action is ABCEats: it shows a failed first visit that the card can't.
-- The byline and links to the full analysis sit in the strip under the card.
-- The violations and any closure are in the public record, not on the card. ABCEats, the city's lookup, shows the full history. The detail pages (Q1–Q8) have the full analysis.
+## 18. An A tells you how the last inspection went, not whether the first one failed
+- The slide answers step 2's three layers in the same numbered list as step 2.
+- 1, how the A is earned: 59% of restaurants have missed an A since 2023 (step 7), and nearly one in four A's took a second inspection (step 8). While they wait for it, a median of 4 months, the window keeps the old card (steps 4 and 9).
+- 2, what the inspector found: the card doesn't show the violations, or whether the kitchen was closed in between (steps 11–13).
+- 3, what you can see from the street: the neighborhood or the cuisine says little about any one kitchen (steps 15–17).
+- Call to action: before you walk in, look the restaurant up on ABCEats, the city's lookup. It shows a failed first inspection that the card in the window can't.
+- The slide closes with the credit: Night's Watch (Simone Wang, Yabo Wang and Yiyang Zhang), NYU CS-GY 6313, Fall 2026.

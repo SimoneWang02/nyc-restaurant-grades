@@ -159,7 +159,7 @@ function deckScores() {
 function deckGradeDots() {
   const node = gradeDots(branches.filter(d => d.in_sample), "All");
   retext(node, "Grade Pending", "Pending");
-  for (const chain of chainSummary) retext(node, String(chain.A), `${chain.A} · ${Math.round(chain.pct_A)}% A`);
+  for (const chain of chainSummary) retext(node, String(chain.A), `${chain.A} (${Math.round(chain.pct_A)}% A)`);
   retext(node, "Not Yet Graded", "Not graded");
   return node;
 }
@@ -459,7 +459,7 @@ function deckCuisines() {
   // One axis is enough at this size: drop the top one, and bring the cutoff's label down to its line
   svg.querySelectorAll(":scope > g > g")[1]?.remove();
   svg.querySelector(".q3-cutoff-label")?.setAttribute("y", -8);
-  node.prepend(note("Box: the middle half of first-inspection scores · tick: median · lines: the usual range"));
+  node.prepend(note("Box: the middle half of first-inspection scores. Tick: the median. Lines: the usual range."));
   return node;
 }
 ```
@@ -569,10 +569,9 @@ function deckCuisines() {
       <p>What does an A in the window<br>really tell you?</p>
     </div>
   </div>
-  <p class="cover-byline">Night's Watch · NYU CS-GY 6313 · Fall 2026</p>
 </section>
 
-<section class="step step-over-wall" data-wall="faded" data-act="0">
+<section class="step step-over-wall" data-act="0">
   <div class="wall-note">
     <h2>${capitalize(numberWord(Math.round(cityShareA * 5)))} in five New York restaurant windows show an A. Here's what the card leaves out.</h2>
     <p>City health inspectors drop in unannounced, score what they find, and the result goes in the window as an A, B or C: ${percent(cityShareA)} of restaurants show an A, yet ${Math.round(scoreSummary.find(d => d.chain === "All restaurants").pct_branches_missed_once)}% have missed one at least once since ${q1.start.slice(0, 4)}. This talk peels the card back in three layers:</p>
@@ -584,9 +583,8 @@ function deckCuisines() {
   </div>
 </section>
 
-<section class="step step-over-wall" data-wall="faded" data-act="0">
+<section class="step step-over-wall" data-act="0">
   <div class="wall-note wall-record">
-  <p class="step-kicker">The record</p>
   <h2>Behind every card is a public inspection record</h2>
   <div class="stat-base">
     <span class="stat-number">${format(q1.inspections)}</span>
@@ -597,7 +595,6 @@ function deckCuisines() {
 </section>
 
 <section class="step" data-act="0" data-builds="1">
-  <p class="step-kicker">How grading works</p>
   <h2>Every violation adds points, and a miss at the first inspection gets a second one</h2>
   <div class="scale-rows">
     <div class="scale-row" role="img" aria-label="First inspection: 0 to 13 points earns an A on the spot; 14 or more gets no letter yet, and the previous card stays up">
@@ -622,7 +619,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="1" data-builds="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 1</span> How the A is earned</p>
     <h2>${percent(cityShareA)} of windows show an A, but only ${percent(q1.share_a_range)} of first inspections earn one</h2>
     <p class="step-text">The rest get no letter yet, only a second inspection.<span data-at="1"> ${format(q1.count_13)} land on 13, one point from no letter, and get the same A as a perfect 0; only ${format(q1.count_14)} land on 14. The data show the drop, not why.</span></p>
   </div>
@@ -631,7 +627,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 1</span> How the A is earned</p>
     <h2>At the chains, almost every branch shows an A</h2>
     <p class="step-text">At ${andList(chainSummary.map(d => d.chain))}, more than ${Math.floor(d3.min(chainSummary, d => d.pct_A))}% of branches post an A, against ${percent(cityShareA)} of all restaurants. Did every first inspection go that well?</p>
   </div>
@@ -640,7 +635,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="1" data-builds="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 1</span> How the A is earned</p>
     <h2>Yet ${range(chains, d => d.pct_branches_missed_once)} of their branches have missed an A since ${q1.start.slice(0, 4)}</h2>
     <p class="step-text">Each row is one chain's first inspections, about ${numberWord(Math.round(inspectionsPerBranch))} per branch.<span data-at="1"> Citywide, ${Math.round(scoreSummary.find(d => d.chain === "All restaurants").pct_branches_missed_once)}% of restaurants have missed, yet ${percent(cityShareA)} of windows show an A. How does it come back?</span></p>
   </div>
@@ -649,7 +643,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="1" data-builds="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 1</span> How the A is earned</p>
     <h2>Citywide, of those re-inspected, ${q7.share_recovered_of_reinspected > 0.5 ? "most" : "many"} reach an A at the second inspection</h2>
     <p class="step-text">${percent(q7.share_recovered_of_reinspected)} of ${format(q7.n_scored_reinspections)} re-inspected misses reached the A range: ${format(q7.n_a_at_reinspection)} A's earned at the second inspection, ${oneIn(secondTryShare)} of all A's these cycles ended with.<span data-at="1"> The rest landed in the B or C range.</span></p>
   </div>
@@ -658,7 +651,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="1" data-builds="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 1</span> How the A is earned</p>
     <h2>${reinspectionMonths >= 2 ? `The second inspection comes a median of ${reinspectionMonths} months later, and the old grade stays up` : "The second inspection comes about a month later, and the old grade stays up"}</h2>
     <p class="step-text">The city's guide says "typically within a month". Only ${percent(q7.share_reinspected_under_30_days)} came that soon.<span data-at="1"> The median wait was ${q7.median_days_to_reinspection} days, and all that time the window keeps the previous card.</span></p>
     <p class="step-source">Source: NYC Health, <a href="https://www.nyc.gov/assets/doh/downloads/pdf/rii/how-we-score-grade.pdf">How We Score and Grade</a> (2012)</p>
@@ -666,9 +658,8 @@ function deckCuisines() {
   <div class="step-chart"><div class="step-chart-inner deck-wait" style="--w: 640px">${deckWait()}</div></div>
 </section>
 
-<section class="step step-over-wall" data-wall="faded" data-act="2">
+<section class="step step-over-wall" data-act="2">
   <div class="wall-note">
-    <p class="step-kicker"><span class="kicker-layer">Layer 2</span> What the inspector found</p>
     <h2>An A doesn't say what the inspector found</h2>
     <p>Every inspection ends with a list of violations, and each one adds points. An A still allows up to 13 points of them. Here is what's on those lists.</p>
   </div>
@@ -676,7 +667,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="2" data-builds="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 2</span> What the inspector found</p>
     <h2>${criticalShare > 50 ? "More than half of all citations are Critical" : `${Math.round(criticalShare)}% of citations are Critical`}</h2>
     <p class="step-text">Critical: the violations the city considers most likely to make someone sick.<span data-at="1"> The most common one ${isCritical(codes[0]) ? "is Critical" : "isn't"}: ${codes[0].label.toLowerCase()}, at ${Math.round(codes[0].pct_inspections)}% of first inspections.</span></p>
   </div>
@@ -685,7 +675,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="2" data-builds="2">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 2</span> What the inspector found</p>
     <h2>Critical violations usually cost the A, but not always</h2>
     <p class="step-text">For a typical Critical code, ${oneIn(1 - criticalMissed / 100)} inspections citing it still earned an A.<span data-at="1"> Critical codes sit lower (red line) than Not-Critical ones (tan line).</span><span data-at="2"> Even with mice, roaches or flies cited, ${range(pestCodes, d => 100 - d.pct_missed_a)} earned an A.</span></p>
   </div>
@@ -694,7 +683,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="2">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 2</span> What the inspector found</p>
     <h2>Roughly ${oneIn(closedShare).replace(/^(nearly|more than) /, "")} restaurants has been closed by an inspector since ${q1.start.slice(0, 4)}. The card never says so.</h2>
     <p class="step-text">Closures follow a public health hazard: ${closureTopLabel} were cited at ${percent(q8.top_code_share)} of closing inspections${isCritical(codes.find(d => d.code === q8.top_code) ?? {critical: 1, not_critical: 0}) ? "" : ", a code the city doesn't even rate Critical"}. Of the ${format(q8.n_reopened)} closures with a reopening on file, the median lasted ${q8.median_days_closed} days.</p>
     <p class="step-text step-text-small">${format(q8.n_closures - q8.n_reopened)} of the ${format(q8.n_closures)} closures have no reopening on file. Restaurants that closed for good aren't in the data.</p>
@@ -702,9 +690,8 @@ function deckCuisines() {
   <div class="step-chart"><div class="step-chart-inner deck-closed" style="--w: 640px">${deckDaysClosed()}</div></div>
 </section>
 
-<section class="step step-over-wall" data-wall="faded" data-act="3">
+<section class="step step-over-wall" data-act="3">
   <div class="wall-note">
-    <p class="step-kicker"><span class="kicker-layer">Layer 3</span> What you can see from the street</p>
     <h2>So can you tell from the street instead?</h2>
     <p>The card hides the first visit, the violations and the closures. Two things you can see before you walk in are where a restaurant is and what it serves. Do they tell you more?</p>
   </div>
@@ -712,7 +699,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="3">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 3</span> What you can see from the street</p>
     <h2>Pests vary by neighborhood: ${Math.round(pestHigh.any_pest_pct)}% of first inspections in ${shortName(pestHigh.nta_name)}, ${Math.round(pestLow.any_pest_pct)}% in ${shortName(pestLow.nta_name)}</h2>
     <p class="step-text">Share of first inspections that found mice, roaches or flies (citywide ${Math.round(q6.any_pest_pct)}%); named, the extremes among neighborhoods with 100+ inspections. Even in ${shortName(pestLow.nta_name)}, ${oneIn(pestLow.any_pest_pct / 100)} found pests; in ${shortName(pestHigh.nta_name)}, ${100 - Math.round(pestHigh.any_pest_pct)}% didn't.</p>
   </div>
@@ -721,7 +707,6 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="3" data-builds="1">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 3</span> What you can see from the street</p>
     <h2>By borough, the share of A's barely moves: ${percent(shareA(boroughsByA[0]))} to ${percent(shareA(boroughsByA.at(-1)))}</h2>
     <p class="step-text">By borough, ${percent(shareA(boroughsByA[0]))} (${andList(tiedWith(boroughsByA[0]))}) to ${percent(shareA(boroughsByA.at(-1)))} (${andList(tiedWith(boroughsByA.at(-1)))}) of restaurants show an A, so where you stand barely changes the odds of an A on the door.<span data-at="1"> Neighborhoods run from ${percent(shareA(coloredByA[0]))} to ${percent(shareA(coloredByA.at(-1)))}, but those extremes have ${coloredByA[0].total_count} and ${coloredByA.at(-1).total_count} restaurants, where chance alone moves the share a lot.</span></p>
   </div>
@@ -730,29 +715,30 @@ function deckCuisines() {
 
 <section class="step step-split" data-act="3">
   <div class="step-side">
-    <p class="step-kicker"><span class="kicker-layer">Layer 3</span> What you can see from the street</p>
     <h2>Scores vary by cuisine, but almost every cuisine straddles the A cutoff</h2>
     <p class="step-text">Medians run from ${d3.min(topCuisines, d => d.median)} to ${d3.max(topCuisines, d => d.median)}, yet ${topCuisines.filter(d => d.percentile_25 <= 13 && d.percentile_75 >= 14).length} of these ${topCuisines.length} (${straddling} of all ${q3.cuisines}) straddle the 13-point line; only ${andList(topCuisines.filter(d => !(d.percentile_25 <= 13 && d.percentile_75 >= 14)).map(d => d.cuisine))} sit at or under it. Neither where nor what tells you about this kitchen.</p>
   </div>
   <div class="step-chart"><div class="step-chart-inner deck-cuisine" style="--w: 516px">${deckCuisines()}</div></div>
 </section>
 
-<section class="step step-over-wall step-final" data-wall="bright" data-act="4">
+<section class="step step-over-wall step-final" data-act="4">
   <div class="wall-note">
-    <p class="step-kicker">So what does an A tell you?</p>
-    <h2>An A shows how the last graded inspection went, not whether the first one failed</h2>
-    <ul>
-      <li>${Math.round(scoreSummary.find(d => d.chain === "All restaurants").pct_branches_missed_once)}% of restaurants have missed an A since ${q1.start.slice(0, 4)}; ${oneIn(secondTryShare)} A's took a second inspection.</li>
-      <li>While a restaurant waits for that second inspection, a median of ${reinspectionMonths} months, the window keeps the old card.</li>
-      <li>The card doesn't show what the inspector found, or whether the kitchen was closed in between.</li>
-      <li>The neighborhood or the cuisine says little about any one kitchen.</li>
-    </ul>
-    <p class="call-to-action">Before you walk in, look the restaurant up on <a href="https://a816-health.nyc.gov/ABCEatsRestaurants">ABCEats</a>, the city's inspection lookup: it shows a failed first visit that the card in the window can't.</p>
+    <h2>An A tells you how the last inspection went, not whether the first one failed</h2>
+    <ol class="layers layers-answers">
+      <li><span>1</span><div><strong>How the A is earned.</strong> ${Math.round(scoreSummary.find(d => d.chain === "All restaurants").pct_branches_missed_once)}% of restaurants have missed an A since ${q1.start.slice(0, 4)}, and ${oneIn(secondTryShare)} A's took a second inspection. While they wait for it, a median of ${reinspectionMonths} months, the window keeps the old card.</div></li>
+      <li><span>2</span><div><strong>What the inspector found.</strong> The card doesn't show the violations, or whether the kitchen was closed in between.</div></li>
+      <li><span>3</span><div><strong>What you can see from the street.</strong> The neighborhood or the cuisine says little about any one kitchen.</div></li>
+    </ol>
+    <p class="call-to-action">Before you walk in, look the restaurant up on <a href="https://a816-health.nyc.gov/ABCEatsRestaurants">ABCEats</a>, the city's inspection lookup: it shows a failed first inspection that the card in the window can't.</p>
+    <div class="final-credit">
+      <p class="final-team">Night's Watch <span class="final-course">(NYU CS-GY 6313, Fall 2026)</span></p>
+      <ul class="final-members">
+        <li>Simone Wang</li>
+        <li>Yabo Wang</li>
+        <li>Yiyang Zhang</li>
+      </ul>
+    </div>
   </div>
-  <footer class="final-footer">
-    <p class="wall-byline">Night's Watch (Simone Wang, Yabo Wang, Yiyang Zhang) · NYU CS-GY 6313, Fall 2026 · Data: NYC Open Data, inspections to ${monthYear(new Date(q1.end))}</p>
-    <p class="wall-links">The full analysis: <a href="./dataset-eda">the data</a> · <a href="./questions/question-1">first scores</a> · <a href="./questions/question-2">neighborhoods</a> · <a href="./questions/question-3">cuisines</a> · <a href="./questions/question-4">chains</a> · <a href="./questions/question-5">violations</a> · <a href="./questions/question-6">pests</a> · <a href="./questions/question-7">second try</a> · <a href="./questions/question-8">closures</a></p>
-  </footer>
 </section>
 
 </div>
@@ -984,7 +970,7 @@ next.addEventListener("click", forward);
 // The cover's magnifying glass (WebGL); it drops away when the talk moves on
 const lens = narrow.matches
   ? {ready: Promise.resolve(), remove() {}}
-  : magnifyingGlass(wall, steps[0], document.querySelector(".lens-wrap"));
+  : magnifyingGlass(wall, steps[0], document.querySelector(".step-cover .lens-wrap"));
 liftLoader(lens.ready);
 invalidation.then(() => {
   lens.remove();
@@ -1093,7 +1079,6 @@ body { max-width: none; margin: 0; }
   animation-delay: calc(var(--i) * 0.8s);
 }
 .story-wall[data-mode="hidden"] { opacity: 0; pointer-events: none; }
-.story-wall[data-mode="faded"] { opacity: 0.13; filter: grayscale(1); }
 /* The last step: the photos come back in color behind the answer, so the talk ends where it began */
 .story-wall[data-mode="bright"] { filter: brightness(0.75) saturate(0.85); }
 @keyframes photo-drop {
@@ -1168,26 +1153,6 @@ body { max-width: none; margin: 0; }
   margin: 0 0 1.25rem;
   text-wrap: balance;
 }
-.step-kicker {
-  font-size: clamp(1rem, 1.15vw, 1.25rem);
-  font-weight: 700;
-  color: var(--card-a);
-  margin: 0 0 0.7rem;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-}
-/* The layer number as a small grade-card tag */
-.kicker-layer {
-  font-size: 0.8em;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
-  background: var(--card-a);
-  border-radius: 0.3em;
-  padding: 0.2em 0.5em;
-}
 .step-text {
   font-size: clamp(1.15rem, 1.5vw, 1.6rem);
   line-height: 1.45;
@@ -1231,18 +1196,20 @@ body { max-width: none; margin: 0; }
   line-height: 1.35;
 }
 .stat-base .stat-number { flex: none; }
-.wall-record .stat-base { background: rgb(238 242 248 / 0.85); max-width: none; }
+.wall-record .stat-base { max-width: none; }
 .wall-record { max-width: 60rem; }
 
 /* Cover and wall notes sit lower, over the photos */
 #story .step-cover { justify-content: center; padding: 0; }
+/* The lens handle runs past the screen's right edge: clip it there, or phones lay the page out wider than
+   the screen and zoom out, pushing Start below the fold */
+#story .step-cover { overflow-x: clip; }
 #story .step-over-wall { justify-content: center; padding-top: 0; }
 /* While the lens drops away the cover stays on screen (over the next step) so its title goes with it */
 #story .step.leaving { display: flex; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
 #story .step-cover.leaving ~ .step.active { transition-delay: 300ms; }
-#story .step-cover.leaving .cover-byline { opacity: 0; transition: opacity 150ms ease; }
 .story-buttons { transition: opacity 300ms ease; }
-body:has(.step-cover.leaving) .story-buttons { opacity: 0; transition: none; }
+body:has(.step.leaving) .story-buttons { opacity: 0; transition: none; }
 
 /* Cover: a magnifying glass over the photos, drawn by components/lens.js. The title is HTML on the glass. */
 .lens-gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
@@ -1358,33 +1325,14 @@ body:has(.step-cover.leaving) .story-buttons { opacity: 0; transition: none; }
 }
 
 /* Who made it: a quiet line on the cover and on the last card */
-.cover-byline {
-  position: fixed;
-  right: 1.25rem;
-  bottom: 1rem;
-  z-index: 2;
-  margin: 0;
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.85);
-  color: var(--ink);
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-.wall-note .wall-byline { font-size: 0.95rem; color: var(--ink-muted); margin-top: 1rem; }
 .wall-note .call-to-action { font-weight: 700; padding: 0.6rem 0.9rem; border-left: 5px solid var(--card-a); background: rgb(38 57 138 / 0.08); }
-/* Who made it and where the analysis is: a slim strip under the answer, for readers on their own */
-.final-footer { max-width: 62rem; margin-top: 0.6rem; padding: 0.45rem 0.9rem; border-radius: 0.4rem; background: rgb(238 242 248 / 0.92); }
-.final-footer p { margin: 0.1rem 0; max-width: none; font-size: 0.9rem; color: var(--ink-muted); }
-.final-footer a { color: var(--card-a); }
-.story-wall[data-mode="bright"] ~ .story-buttons .story-page { color: var(--ink); background: rgb(238 242 248 / 0.92); padding: 0.15rem 0.6rem; border-radius: 999px; }
+.story-wall:is([data-mode="bright"], [data-mode="full"]) ~ .story-buttons .story-page { color: var(--ink); background: rgb(238 242 248 / 0.92); padding: 0.15rem 0.6rem; border-radius: 999px; }
 
-/* Notes over the faded wall */
+/* Centered notes (the intro, the record, the bridges and the answer) */
 .wall-note { max-width: 50rem; }
 .wall-note p, .wall-note li { font-size: clamp(1.3rem, 1.8vw, 1.85rem); line-height: 1.4; }
 .wall-note ul { padding-left: 1.2em; margin: 0; }
 .wall-note li + li { margin-top: 0.6rem; }
-.wall-note .wall-links { font-size: 1rem; margin-top: 2rem; color: var(--ink-muted); }
 .wall-note a { color: var(--card-a); }
 /* The three layers, as numbered grade-card tags */
 .layers { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.6rem; }
@@ -1400,23 +1348,26 @@ body:has(.step-cover.leaving) .story-buttons { opacity: 0; transition: none; }
   font-weight: 900;
   font-size: 0.85em;
 }
-/* The answer sits on a paper card over the photos */
-.step-final .wall-note {
-  max-width: 62rem;
-  background: var(--card-paper);
-  padding: 1.5rem 2.25rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.45);
-}
-.step-final .wall-note p, .step-final .wall-note li { font-size: clamp(1.2rem, 1.7vw, 1.85rem); line-height: 1.35; }
-.step-final .wall-note li + li { margin-top: 0.35rem; }
-/* The site caps paragraphs and lists at 640px; the card is wider */
-.step-final .wall-note :is(p, ul, li) { max-width: none; }
-.step-final .wall-note p { margin: 0.9rem 0 0; }
-#story .step-final h2 { font-size: clamp(1.6rem, 2.6vw, 2.7rem); margin-bottom: 0.9rem; }
-.step-final .wall-note .wall-links { margin-top: 1rem; }
+/* The last step answers step 2's three layers under the same numbered tags */
+.step-final .wall-note { max-width: 60rem; }
+/* The site caps paragraphs and list items at 640px; this note is wider */
+.step-final .wall-note :is(p, ol, li) { max-width: none; }
+#story .step-final h2 { max-width: 30ch; }
+.wall-note .layers-answers { gap: 0.8rem; margin-top: 1.4rem; }
+.wall-note .layers-answers li { align-items: flex-start; font-weight: 400; color: var(--ink); font-size: clamp(1.15rem, 1.6vw, 1.7rem); line-height: 1.35; }
+.layers-answers li strong { color: var(--card-a); font-weight: 800; }
+.layers-answers li span { flex: none; margin-top: 0.05em; }
+.step-final .call-to-action { font-size: clamp(1.15rem, 1.6vw, 1.7rem); margin-top: 1.4rem; }
+/* The credit closes the slide: the team in the headline's voice with the course beside it, then the members as a list */
+.final-credit { margin-top: 1.6rem; }
+.wall-note .final-team { font-size: clamp(1.25rem, 1.8vw, 1.9rem); font-weight: 800; font-stretch: 112%; color: var(--card-a); margin: 0; line-height: 1.1; }
+.wall-note .final-course { font-size: inherit; font-weight: 500; color: var(--ink-muted); }
+.wall-note .final-members { list-style: disc; padding-left: 1.2em; margin: 0.35rem 0 0; }
+.wall-note .final-members li { font-size: clamp(1.05rem, 1.35vw, 1.4rem); line-height: 1.35; color: var(--ink); margin: 0; }
+.wall-note .final-members li::marker { color: var(--card-a); }
+
 /* Over the bright photos the progress dashes need a backing */
-.story-wall[data-mode="bright"] ~ .story-dashes { background: var(--card-paper); padding-inline: 0.75rem; border-radius: 0 0 0.4rem 0.4rem; }
+.story-wall:is([data-mode="bright"], [data-mode="full"]) ~ .story-dashes { background: var(--card-paper); padding-inline: 0.75rem; border-radius: 0 0 0.4rem 0.4rem; }
 
 /* Grading scale, colored like the A, B and C cards: the first visit, then the second */
 .scale-rows { display: grid; gap: 0.9rem; max-width: 1100px; }
@@ -1625,6 +1576,7 @@ body:has(.step-cover.leaving) .story-buttons { opacity: 0; transition: none; }
 .story-buttons button:disabled { visibility: hidden; }
 .story-buttons button { display: inline-flex; align-items: center; gap: 0.35em; }
 .story-page { font-size: 1.05rem; font-weight: 700; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.story-page:empty { display: none; }  /* the cover has no count */
 .chevron { width: 0.8em; height: 0.8em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 /* Over the full-color photos the buttons need their own background to stay readable */
 .story-wall:is([data-mode="full"], [data-mode="bright"]) ~ .story-buttons button { background: #fff; box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.3); }
@@ -1673,7 +1625,6 @@ body:has(.step-cover.leaving) .story-buttons { opacity: 0; transition: none; }
   .step-chart { overflow: clip; }
   .lens-wrap { --d: 86vw; translate: none; }
   .story-buttons.on-cover button.story-next { translate: none; }
-  .cover-byline { right: 50%; translate: 50% 0; bottom: 5.5rem; font-size: 0.8rem; white-space: nowrap; }
   #story .step-final { padding-bottom: 7rem; }
 }
 
