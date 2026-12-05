@@ -4,7 +4,7 @@ export default {
 
 	// Pages in the sidebar, in order. Add one entry per page as you create it
 	pages: [
-		{ name: "Presentation [WIP]", path: "/presentation", pager: null },
+		{ name: "Presentation", path: "/presentation", pager: null },
 		{ name: "Dataset EDA", path: "/dataset-eda" },
 		{ name: "Violation Points", path: "/violations" },
 		{ name: "1. Earning an A", path: "/questions/question-1" },
