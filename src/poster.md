@@ -399,23 +399,14 @@ function posterCuisines() {
 <article class="poster">
 <header class="poster-head">
   <div class="poster-title">
-    <p class="poster-course">NYU CS-GY 6313 Information Visualization, Fall 2026</p>
     <h1>Behind the A</h1>
-    <p class="poster-sub">An A on the door is about the last graded inspection, not the first</p>
+    <p class="poster-byline"><b class="poster-team-name">Team Night's Watch</b><span>Simone Wang, Yabo Wang, Yiyang Zhang</span><span class="poster-course">NYU CS-GY 6313 Information Visualization, Fall 2026</span></p>
   </div>
   <div class="poster-cards" role="img" aria-label="The four cards a restaurant can post: A, B, C and Grade Pending">
     <img src="./images/template-grades/Grade_A.png" alt="">
     <img src="./images/template-grades/Grade_B.png" alt="">
     <img src="./images/template-grades/Grade_C.png" alt="">
     <img src="./images/template-grades/Grade_Pending.png" alt="">
-  </div>
-  <div class="poster-team">
-    <p class="poster-team-name">Team Night's Watch</p>
-    <ul class="poster-team-list">
-      <li>Simone Wang</li>
-      <li>Yabo Wang</li>
-      <li>Yiyang Zhang</li>
-    </ul>
   </div>
 </header>
 <div class="poster-body">
@@ -648,7 +639,11 @@ invalidation.then(() => observer.disconnect());
 /* Header: title and the main point, a strip of A cards from real windows, the team */
 .poster-head { display: flex; align-items: center; gap: 0.5in; height: 2.2in; flex: none; }
 .poster-title { flex: 1; }
-.poster-course { font-size: 20pt; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.02em; }
+/* Under the title, one row: the team, its members, the course, split by thin rules */
+.poster-byline { display: flex; align-items: baseline; font-size: 24pt; line-height: 1.2; color: var(--ink); }
+.poster-byline > * + * { margin-left: 0.3in; padding-left: 0.3in; border-left: 2px solid #c9cfdb; }
+.poster-team-name { font-weight: 800; color: var(--card-a); }
+.poster-course { color: var(--ink-muted); }
 .poster h1 {
   font-size: 104pt;
   font-weight: 900;
@@ -656,16 +651,11 @@ invalidation.then(() => observer.disconnect());
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--card-a);
-  margin: 0.04in 0 0.1in;
+  margin: 0 0 0.22in;
 }
-.poster-sub { font-size: 34pt; font-weight: 700; color: var(--ink); }
 /* The city's four cards, uncropped and straight, as they hang on a door */
 .poster-cards { display: flex; gap: 0.18in; height: 100%; }
 .poster-cards img { height: 100%; aspect-ratio: 3005 / 3772; object-fit: contain; background: #fff; border: 1px solid #c9cfdb; box-shadow: 0 0.03in 0.08in rgb(0 0 0 / 0.18); }
-.poster-team { text-align: right; font-size: 22pt; }
-.poster-team-name { font-size: 28pt; font-weight: 800; color: var(--card-a); margin: 0 0 0.08in; }
-/* One name per line, right-aligned under the team name */
-.poster-team-list { list-style: none; margin: 0; padding: 0; line-height: 1.3; }
 
 /* Body: the explainer column, then three rows (one per layer) of three panels */
 .poster-body {
