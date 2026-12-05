@@ -39,8 +39,7 @@ The whole project on one 36 × 24 in page, for the poster session. Click the pre
 
 ```js
 html`<a class="poster-preview" href=${FileAttachment("poster.pdf").href} target="_blank" rel="noopener">
-  <img src=${FileAttachment("images/poster-preview.jpg").href} alt="The Behind the A poster">
-  <span>Open the poster PDF</span>
+  <img src=${FileAttachment("images/poster-preview.jpg").href} alt="The Behind the A poster: open the print-ready PDF">
 </a>`
 ```
 
@@ -48,7 +47,6 @@ html`<a class="poster-preview" href=${FileAttachment("poster.pdf").href} target=
 .poster-preview { display: block; max-width: 640px; text-decoration: none; }
 .poster-preview img { display: block; width: 100%; border: 1px solid var(--theme-foreground-faintest); border-radius: 6px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); transition: box-shadow 0.15s; }
 .poster-preview:hover img, .poster-preview:focus-visible img { box-shadow: 0 4px 18px rgb(0 0 0 / 0.22); }
-.poster-preview span { display: inline-block; margin-top: 0.6rem; font-weight: 600; }
 </style>
 
 ---
