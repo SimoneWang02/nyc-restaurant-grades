@@ -33,6 +33,26 @@ So an A on the door can come from a clean first inspection, or from a failed fir
 
 ---
 
+## Poster
+
+The whole project on one 36 × 24 in page, for the poster session. Click the preview to open the print-ready PDF.
+
+```js
+html`<a class="poster-preview" href=${FileAttachment("poster.pdf").href} target="_blank" rel="noopener">
+  <img src=${FileAttachment("images/poster-preview.jpg").href} alt="The Behind the A poster">
+  <span>Open the poster PDF</span>
+</a>`
+```
+
+<style>
+.poster-preview { display: block; max-width: 640px; text-decoration: none; }
+.poster-preview img { display: block; width: 100%; border: 1px solid var(--theme-foreground-faintest); border-radius: 6px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); transition: box-shadow 0.15s; }
+.poster-preview:hover img, .poster-preview:focus-visible img { box-shadow: 0 4px 18px rgb(0 0 0 / 0.22); }
+.poster-preview span { display: inline-block; margin-top: 0.6rem; font-weight: 600; }
+</style>
+
+---
+
 ## Data
 
 [DOHMH New York City Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j) from NYC Open Data. Health Department inspectors collect it during unannounced inspections. The file covers restaurants that are currently open and roughly their last three years of inspections. We work from a dated copy so our numbers do not shift while we write.
