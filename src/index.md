@@ -43,6 +43,8 @@ html`<a class="poster-preview" href=${FileAttachment("poster.pdf").href} target=
 </a>`
 ```
 
+How we used AI to make the poster is listed on the [AI Disclosure](./ai-disclosure) page.
+
 <style>
 .poster-preview { display: block; max-width: 640px; text-decoration: none; }
 .poster-preview img { display: block; width: 100%; border: 1px solid var(--theme-foreground-faintest); border-radius: 6px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); transition: box-shadow 0.15s; }

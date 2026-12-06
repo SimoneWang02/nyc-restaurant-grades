@@ -49,7 +49,7 @@ const q8 = FileAttachment("/data/q8-summary.json").json();
 const percent = d3.format(".0%");
 const format = d3.format(",");
 const monthYear = d3.utcFormat("%B %Y");
-const range = (rows, value) => `${Math.round(d3.min(rows, value))}–${Math.round(d3.max(rows, value))}%`;
+const range = (rows, value) => `${Math.round(d3.min(rows, value))} to ${Math.round(d3.max(rows, value))}%`;
 
 const shareA = row => row.count_A / row.total_count;
 const boroughsByA = d3.sort(boroughs, shareA);
@@ -90,11 +90,12 @@ const secondTryShare = q7.n_a_at_reinspection
 // Each is drawn at a natural width (--w on its wrapper) that fitCharts() zooms into its panel, and
 // chart text is sized in printed points (see fitCharts and the CSS), so labels sit in ems where they stack.
 const scoreTitle = "First-inspection score (points, lower is better)";
-const rangeLabel = {A: "A 0–13", B: "B 14–27", C: "C 28+"};
+const rangeLabel = {A: "A 0-13", B: "B 14-27", C: "C 28+"};
 // The poster's colors: navy, green and orange mean the A, B and C ranges; one red means a problem the
 // inspector found (Critical violations, pests); everything else is gray or ink
-const navyRamp = d3.interpolateRgb("#e3e8f4", "#26398a");
-const problemRamp = d3.interpolateRgbBasis(["#fbeaec", "#e8909a", "#d64550", "#8e1f2e"]);
+// Both ramps start at a clear tint: apart from the no-data gray (Q2) and from the white panel (Q6)
+const navyRamp = d3.interpolateRgb("#c3cde9", "#26398a");
+const problemRamp = d3.interpolateRgbBasis(["#f4d3d8", "#e8909a", "#d64550", "#8e1f2e"]);
 const noData = "#e3e6ec";
 
 function retext(node, from, to) {
@@ -121,17 +122,8 @@ function markScoreAxis(node) {
   return node;
 }
 
-// Q1: the gap the headline names, doors against first inspections, as two bars in the A navy
-function doorsVsFirst() {
-  const row = (label, share) => html`<div class="pair-row"><span class="pair-label">${label}</span><span class="pair-track"><span class="pair-fill" style=${`width: ${share * 100}%`}>${percent(share)}</span></span></div>`;
-  return html`<div class="pair" role="img" aria-label=${`${percent(cityShareA)} of restaurants show an A; ${percent(q1.share_a_range)} of first inspections score 0 to 13`}>
-    ${row("Restaurants showing an A", cityShareA)}
-    ${row("First inspections scoring 0–13", q1.share_a_range)}
-  </div>`;
-}
-
 function posterScores() {
-  const node = scoreHistogramBrush(scores, {width: 820, q1, height: 330});
+  const node = scoreHistogramBrush(scores, {width: 820, q1, height: 425});
   retext(node, text => {
     if (/lower is better/.test(text.textContent)) {
       text.textContent = scoreTitle;
@@ -144,6 +136,19 @@ function posterScores() {
   });
   // The cutoff notes stack in ems; the C-range note goes under them
   node.querySelectorAll(".q1-cutoff text").forEach((text, i) => text.setAttribute("y", `${1.1 + i * 1.25}em`));
+  // The headline's share on the chart, above the low navy bars (scores 0 to 9 stay under 3,000)
+  const tickPosition = label => {
+    const tick = [...node.querySelectorAll(".tick")].find(tick => tick.textContent === label);
+    return tick.getAttribute("transform").match(/translate\(([-\d.]+),\s*([-\d.]+)\)/).slice(1).map(Number);
+  };
+  const [scoreFive] = tickPosition("5");
+  const [, countFiveThousand] = tickPosition("5,000");
+  const share = d3.select(node.querySelector(".q1-cutoff").parentNode).append("text")
+    .attr("x", scoreFive).attr("y", countFiveThousand).attr("text-anchor", "middle")
+    .attr("class", "poster-callout").text(percent(q1.share_a_range));
+  const shareNote = d3.select(share.node().parentNode).append("text")
+    .attr("text-anchor", "middle").attr("class", "poster-label-strong").text("scored 0 to 13");
+  stackUnder(share.node(), shareNote.node());
   retext(node, text => {
     if (text.textContent === "C range from 28") {
       text.textContent = "C range from 28";
@@ -154,7 +159,7 @@ function posterScores() {
 }
 
 function posterRecovery() {
-  const node = recoveryFlow(flow, {band: "Both bands", basis: "scored", width: 760});
+  const node = recoveryFlow(flow, {band: "Both bands", basis: "scored", width: 960});
   // Each outcome: its range, then its share of the same base; the A share is the callout
   const outcomes = {"A range (0–13)": ["A", "A at re-inspection"], "B range (14–27)": ["B", "B range at re-inspection"], "C range (28+)": ["C", "C range at re-inspection"]};
   const scored = d3.sum(flow.filter(d => Object.values(outcomes).some(([, outcome]) => outcome === d.outcome)), d => d.count);
@@ -162,6 +167,7 @@ function posterRecovery() {
     if (text.textContent.startsWith("Shares of the")) return text.remove();
     if (/^First score/.test(text.textContent)) {
       // Band labels: the range only; the base is in the chart key
+      text.textContent = text.textContent.replace("–", "-");
       text.nextElementSibling?.remove();
       text.setAttribute("dy", "0.35em");
       return;
@@ -176,6 +182,15 @@ function posterRecovery() {
     stackUnder(text, detail, grade === "A" ? 1.1 : 1.2);
     detail.setAttribute("class", grade === "A" ? "poster-callout" : "poster-label-strong");
   });
+  node.querySelectorAll('path[stroke-opacity="0.35"]').forEach(leader => leader.remove());
+  // The component keeps room for its longer labels (right) and the removed shares line (top): crop both
+  const svg = node.matches("svg") ? node : node.querySelector("svg");
+  const [x0, y0, w0, h0] = svg.getAttribute("viewBox").split(/[ ,]+/).map(Number);
+  const top = 30, right = 130;
+  for (const text of svg.querySelectorAll(":scope > text")) if (+text.getAttribute("y") === 16) text.setAttribute("y", 16 + top);
+  svg.setAttribute("viewBox", [x0, y0 + top, w0 - right, h0 - top].join(" "));
+  svg.setAttribute("width", w0 - right);
+  svg.setAttribute("height", h0 - top);
   return node;
 }
 
@@ -220,14 +235,16 @@ function posterViolations() {
   for (const d of topCodes) retext(node, `${d.code}  ${d.label}`, d.label);
   // Taller rows, so the bars fill the panel: stretch everything below the axis (y 40)
   const svg = node.querySelector(":scope > svg");
-  const stretch = 1.6, axisY = 40;
+  svg.querySelector(':scope > g[transform="translate(0,40)"]')?.remove();
+  retext(svg, text => { if (text.textContent === "Citations") text.remove(); });
+  const stretch = 1.9, axisY = 40;
   const [x0, y0, w, h] = svg.getAttribute("viewBox").split(/[ ,]+/).map(Number);
   for (const el of svg.querySelectorAll(":scope > g > rect, :scope > g > text")) {
     const y = +el.getAttribute("y");
     if (y >= axisY) el.setAttribute("y", axisY + (y - axisY) * stretch);
     if (el.tagName === "rect") el.setAttribute("height", +el.getAttribute("height") * stretch);
   }
-  svg.setAttribute("viewBox", [x0, y0, w, axisY + (h - axisY) * stretch].join(" "));
+  svg.setAttribute("viewBox", [x0, axisY - 4, w, (h - axisY) * stretch + 4].join(" "));
   return node;
 }
 
@@ -275,11 +292,11 @@ function posterPestMap() {
   const legend = d3.select(svg).append("g").attr("class", "poster-legend").attr("transform", `translate(${-column + 30}, 250)`);
   legend.append("text").attr("class", "poster-legend-title").text("First inspections with pests");
   legend.append("rect").attr("y", "0.5em").attr("width", legendWidth).attr("height", "1em").attr("fill", "url(#q6-gradient)");
-  // Ticks: the two ends of the scale on one line, the citywide rate under them
+  // Ticks: the citywide rate right under its tick, the two ends of the scale on the line below
   const ticks = [
-    [pestScale[0], `${pestScale[0]}% or less`, "start", "2.85em"],
-    [pestScale[1], `${pestScale[1]}% or more`, "end", "2.85em"],
-    [city, `city ${city.toFixed(0)}%`, "middle", "4.05em"],
+    [city, `city ${city.toFixed(0)}%`, "middle", "2.85em"],
+    [pestScale[0], `${pestScale[0]}% or less`, "start", "4.05em"],
+    [pestScale[1], `${pestScale[1]}% or more`, "end", "4.05em"],
   ];
   for (const [value, label, anchor, y] of ticks) {
     legend.append("line").attr("x1", at(value)).attr("x2", at(value)).attr("y1", "1.5em").attr("y2", "1.85em").attr("stroke", "currentColor");
@@ -311,12 +328,14 @@ function posterDaysClosed() {
     if ((match = t.match(/^reopened at the first try: [\d,]+, median (\d+) days$/))) text.textContent = `first try, median ${match[1]} days`;
     else if ((match = t.match(/^after a failed attempt: [\d,]+, median (\d+) days$/))) text.textContent = `after a failed try, median ${match[1]} days`;
     else if ((match = t.match(/^([\d.]+)% reopened within two weeks$/))) text.textContent = `${Math.round(+match[1])}% reopened within two weeks`;
-    else if (/^\d+-\d+$/.test(t)) text.textContent = t.replace("-", "–");
     else if (/^median: \d+ days$/.test(t)) {
       text.setAttribute("class", "poster-label-strong");
       text.setAttribute("dy", "0.5em");  // clear of the ▲ marker at the poster's text size
     }
-    else if (/^days closed \(the bins/.test(t)) text.textContent = "days closed →";
+    else if (/^days closed \(the bins/.test(t)) {
+      text.textContent = "days closed →";
+      text.setAttribute("dy", "0.5em");
+    }
     else if (t === "↑ closures") text.setAttribute("dy", "0.7em");
   });
   // The two legend keys: the second one starts further right
@@ -329,17 +348,28 @@ function posterGradeMap() {
   const width = 520;
   const node = gradeMap(ntaShapes, nta, boroughs, {width, grade: "A", minRestaurants: q2.min_restaurants});
   const svg = node.querySelector(":scope > svg");
-  // Same domain as the component, in the A navy instead of a generic blue
-  const domain = d3.extent(nta.filter(d => !d.gray_reason), shareA);
-  const color = d3.scaleSequential(navyRamp).domain(domain);
+  // The A navy over most neighborhoods (the middle 80%, as in the headline); the extremes take the end colors
+  const color = d3.scaleSequential(navyRamp).domain([ntaP10, ntaP90]).clamp(true);
   d3.select(svg).selectAll(".q2-nta")
     .attr("fill", function (d) { return this.getAttribute("fill").startsWith("url") ? noData : color(shareA(d.row)); });
-  // Legend: the same ramp, a taller bar, the same title style as Q6
+  // Legend redrawn like Q6's: title, ramp, the two ends of the scale, the citywide share under them
   const legendSvg = node.querySelector(".q2-controls svg");
-  d3.select(legendSvg).selectAll("rect").filter(t => typeof t === "number").attr("fill", t => navyRamp(t)).attr("height", 20);
-  legendSvg.querySelector(":scope > g:not(:first-of-type)")?.setAttribute("transform", "translate(0, 36)");
-  legendSvg.setAttribute("height", 60);
-  retext(legendSvg, "Share of restaurants with A", "Restaurants with an A");
+  const legendWidth = 260;
+  legendSvg.replaceChildren();
+  const legend = d3.select(legendSvg).attr("height", 96);
+  legend.append("text").attr("y", 10).text("Restaurants with an A");
+  legend.append("g").selectAll("rect").data(d3.range(0, 1, 1 / 64)).join("rect")
+    .attr("x", t => t * legendWidth).attr("y", 16).attr("width", legendWidth / 64 + 0.5).attr("height", 20).attr("fill", t => navyRamp(t));
+  const at = value => legendWidth * (value - ntaP10) / (ntaP90 - ntaP10);
+  const ticks = legend.append("g").attr("transform", "translate(0, 36)");
+  for (const [value, label, anchor, y] of [
+    [cityShareA, `city ${percent(cityShareA)}`, "middle", "1.3em"],
+    [ntaP10, `${percent(ntaP10)} or less`, "start", "2.5em"],
+    [ntaP90, `${percent(ntaP90)} or more`, "end", "2.5em"],
+  ]) {
+    ticks.append("line").attr("x1", at(value)).attr("x2", at(value)).attr("y2", 5).attr("stroke", "currentColor");
+    ticks.append("text").attr("x", at(value)).attr("y", y).attr("text-anchor", anchor).text(label);
+  }
   const grayText = node.querySelector(".q2-gray-key > span:last-child");
   if (grayText) grayText.textContent = `Gray: park, cemetery, airport, or under ${q2.min_restaurants} restaurants`;
   const legendTitle = legendSvg.querySelector(":scope > text");
@@ -377,6 +407,8 @@ function posterCuisines() {
     if (/^A cutoff/.test(text.textContent)) {
       text.textContent = "A cutoff";
       text.setAttribute("y", -10);
+      text.setAttribute("text-anchor", "start");
+      text.setAttribute("dx", "0.3em");
     } else if (/lower is better/.test(text.textContent)) text.textContent = scoreTitle;
   });
   return markScoreAxis(node);
@@ -418,14 +450,14 @@ function posterCuisines() {
   <section>
     <h2>How grading works</h2>
     <div class="scale" role="img" aria-label="Score scale: 0 to 13 is the A range, 14 to 27 the B range, 28 and up the C range">
-      <div class="scale-band scale-a"><span class="scale-letter">A</span><span>0–13 points</span></div>
-      <div class="scale-band scale-b"><span class="scale-letter">B</span><span>14–27</span></div>
+      <div class="scale-band scale-a"><span class="scale-letter">A</span><span>0-13 points</span></div>
+      <div class="scale-band scale-b"><span class="scale-letter">B</span><span>14-27</span></div>
       <div class="scale-band scale-c"><span class="scale-letter">C</span><span>28+</span></div>
     </div>
     <p class="scale-note">These colors mean these ranges wherever they appear.</p>
     <ol class="steps">
       <li><b>First inspection</b>, unannounced. Each violation adds points, so lower is better.</li>
-      <li><b>0–13:</b> an A on the spot. <b>14 or more:</b> no letter yet.</li>
+      <li><b>0-13:</b> an A on the spot. <b>14 or more:</b> no letter yet.</li>
       <li><b>Re-inspection:</b> the second visit sets the grade. The door never shows how the first visit went.</li>
     </ol>
   </section>
@@ -454,40 +486,38 @@ function posterCuisines() {
   </section>
 </aside>
 <div class="layer-label layer-1"><b class="layer-num">1</b><span>How the A is earned</span></div>
-<section class="panel panel-row1">
-  <p class="panel-kicker"><span class="q-tag">Q1</span>How does a restaurant earn its A, and how are first-inspection scores distributed?</p>
+<section class="panel">
+  <p class="panel-kicker"><span class="q-tag">Q1</span>How are first-inspection scores distributed?</p>
   <h2>${percent(cityShareA)} of restaurants show an A, but only ${percent(q1.share_a_range)} of first inspections earn one</h2>
-  ${doorsVsFirst()}
   <div class="panel-chart poster-q1"><div class="panel-chart-inner" style="--w: 820px">${posterScores()}</div></div>
-  <p class="panel-why"><b>Why it matters:</b> scores pile up right under the cutoff, and the door shows only the final grade, so an A earned on the spot and one earned on a second try look the same.</p>
+  <p class="panel-why"><b>Why it matters:</b> scores pile up right under the cutoff, and an A earned on the spot looks the same as one earned on a second try.</p>
 </section>
-<section class="panel panel-row1">
-  <p class="panel-kicker"><span class="q-tag">Q7</span><span>Do restaurants that miss an A on the first inspection recover at the <span class="nowrap">re-inspection?</span></span></p>
+<section class="panel">
+  <p class="panel-kicker"><span class="q-tag">Q7</span><span>Do restaurants that miss an A recover at the <span class="nowrap">re-inspection?</span></span></p>
   <h2>${percent(q7.share_recovered_of_reinspected)} of those re-inspected get the A back on the second try</h2>
-  <p class="chart-key">${format(q7.n_scored_reinspections)} first inspections that missed the A: first score (left), <span class="nowrap">re-inspection</span> score (right).</p>
-  <div class="panel-chart poster-flow"><div class="panel-chart-inner" style="--w: 760px">${posterRecovery()}</div></div>
-  <p class="panel-why"><b>Why it matters:</b> about one in ${Math.round(1 / secondTryShare)} A's took a second try, a median of ${reinspectionMonths} months after the first. The city's guide says "typically within a month"; only ${percent(q7.share_reinspected_under_30_days)} came that soon.</p>
+  <p class="chart-key">Each band: first inspections that missed the A, from first to <span class="nowrap">re-inspection</span> score.</p>
+  <div class="panel-chart poster-flow"><div class="panel-chart-inner" style="--w: 830px">${posterRecovery()}</div></div>
+  <p class="panel-why"><b>Why it matters:</b> 1 in ${Math.round(1 / secondTryShare)} A's took a second try, a median of ${reinspectionMonths} months later, though the city's guide says "typically within a month."</p>
 </section>
-<section class="panel panel-row1">
+<section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q4</span>Do branches of the same chain get similar grades?</p>
   <h2>Even at the big chains, ${range(chains, d => d.pct_branches_missed_once)} of branches have missed an A</h2>
-  <p class="chart-key">Right: the share of branches that missed an A at least once since January 2023.</p>
+  <p class="chart-key">Each row: one chain's first-inspection scores since January 2023.</p>
   <div class="panel-chart poster-bars"><div class="panel-chart-inner" style="--w: 820px">${posterScoreBars()}</div></div>
-  <p class="panel-why"><b>Why it matters:</b> chains miss less often than restaurants overall (${Math.round(cityBranchesMissed)}%), but a brand doesn't promise an A at your branch, and the door won't say if yours missed.</p>
+  <p class="panel-why"><b>Why it matters:</b> chains miss less often than restaurants overall (${Math.round(cityBranchesMissed)}%), but a brand doesn't promise an A at your branch.</p>
 </section>
 <div class="layer-label layer-2"><b class="layer-num">2</b><span>What the inspector found</span></div>
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q5</span>Which violations are cited most often, and what share of them are critical?</p>
   <h2>${criticalShare > 50 ? "More than half of all citations are Critical" : `${Math.round(criticalShare)}% of citations are Critical`}</h2>
   ${shareBar()}
-  <p class="chart-key">Share of all ${format(q5.citations)} citations at first inspections. Below: the ${topCodes.length} most cited violations.</p>
+  <p class="chart-key">Above: share of all citations; below: the ${topCodes.length} most cited violations.</p>
   <div class="panel-chart poster-viol"><div class="panel-chart-inner" style="--w: 640px">${posterViolations()}</div></div>
   <p class="panel-why"><b>Why it matters:</b> ${topCritical} of the ${topCodes.length} most common violations are Critical, the kind most likely to make someone sick, and the card on the door lists none of them.</p>
 </section>
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q6</span>Where do mice, roaches and flies show up most?</p>
   <h2>About ${Math.round(q6.any_pest_pct / 10)} in 10 first inspections find mice, roaches or flies, in every borough</h2>
-  <p class="chart-key">Most neighborhoods: ${Math.round(pestP10)}% to ${Math.round(pestP90)}% (the middle 80%).</p>
   <div class="panel-chart poster-pest"><div class="panel-chart-inner" style="--w: 560px">${posterPestMap()}</div></div>
   <p class="panel-why"><b>Why it matters:</b> pests aren't a problem of a few bad areas: they turn up across the city, and an A doesn't say which kitchens had them.</p>
 </section>
@@ -502,21 +532,20 @@ function posterCuisines() {
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q2</span>How much does the share of A grades vary by borough and neighborhood?</p>
   <h2>The boroughs are within ${boroughPoints} points of each other; most neighborhoods within ${Math.round(100 * (ntaP90 - ntaP10))}</h2>
-  <p class="chart-key">Most neighborhoods: ${percent(ntaP10)} to ${percent(ntaP90)} (the middle 80%), around a citywide ${percent(cityShareA)}.</p>
   <div class="panel-chart poster-map"><div class="panel-chart-inner" style="--w: 860px">${posterGradeMap()}</div></div>
-  <p class="panel-why"><b>Why it matters:</b> A shares differ by only a few points from place to place, so an address says little about a restaurant's own kitchen. The extremes (${percent(shareA(coloredByA[0]))}, ${percent(shareA(coloredByA.at(-1)))}) are small neighborhoods.</p>
+  <p class="panel-why"><b>Why it matters:</b> A shares differ by only a few points from place to place, so an address says little about a restaurant's own kitchen.</p>
 </section>
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q3</span>How much do scores differ by cuisine?</p>
   <h2>Almost every cuisine sits on both sides of the A cutoff</h2>
-  <p class="chart-key">Box: the middle half of a cuisine's first-inspection scores; line: the median; whiskers: up to 1.5 × the box length. The ${topCuisines.length} most inspected cuisines.</p>
+  <p class="chart-key">Box: the middle half of a cuisine's first-inspection scores; white line: the median; whiskers: up to 1.5 × the box length. The ${topCuisines.length} most inspected cuisines.</p>
   <div class="panel-chart poster-cuisine"><div class="panel-chart-inner" style="--w: 556px">${posterCuisines()}</div></div>
   <p class="panel-why"><b>Why it matters:</b> what a restaurant serves says little too. In ${straddling} of ${q3.cuisines} cuisines, the middle half of scores crosses from A into B.</p>
 </section>
 <section class="panel panel-end">
   <h2>What an A tells you: the last graded visit, not the whole record</h2>
     <ul>
-      <li>About one in ${Math.round(1 / secondTryShare)} A's took a second inspection, months after the first.</li>
+      <li>About 1 in ${Math.round(1 / secondTryShare)} A's took a second inspection, months after the first.</li>
       <li>The card doesn't show what the inspector found, or whether the kitchen was closed in between.</li>
       <li>Chain, neighborhood and cuisine move the A rate a little, but say little about one kitchen.</li>
     </ul>
@@ -529,7 +558,7 @@ function posterCuisines() {
     </figure>
     <figure class="qr">
       <img src="./images/qr-site.svg" alt="QR code linking to the project site">
-      <figcaption><b>The full analysis</b></figcaption>
+      <figcaption><b>The full analysis</b> and our AI Disclosure</figcaption>
     </figure>
   </div>
 </section>
@@ -637,11 +666,10 @@ invalidation.then(() => observer.disconnect());
 .poster p { margin: 0; }
 
 /* Header: title and the main point, a strip of A cards from real windows, the team */
-.poster-head { display: flex; align-items: center; gap: 0.5in; height: 2.2in; flex: none; }
-.poster-title { flex: 1; }
-/* Under the title, one row: the team, its members, the course, split by thin rules */
-.poster-byline { display: flex; align-items: baseline; font-size: 24pt; line-height: 1.2; color: var(--ink); }
-.poster-byline > * + * { margin-left: 0.3in; padding-left: 0.3in; border-left: 2px solid #c9cfdb; }
+.poster-head { display: flex; align-items: center; gap: 0.5in; height: 1.4in; flex: none; }
+.poster-title { flex: 1; display: flex; align-items: center; gap: 0.5in; }
+/* Right of the title, one line each: the team, its members, the course, after a thin rule */
+.poster-byline { display: flex; flex-direction: column; font-size: 24pt; line-height: 1.2; color: var(--ink); padding-left: 0.5in; border-left: 2px solid #c9cfdb; }
 .poster-team-name { font-weight: 800; color: var(--card-a); }
 .poster-course { color: var(--ink-muted); }
 .poster h1 {
@@ -651,7 +679,8 @@ invalidation.then(() => observer.disconnect());
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--card-a);
-  margin: 0 0 0.22in;
+  margin: 0;
+  white-space: nowrap;
 }
 /* The city's four cards, uncropped and straight, as they hang on a door */
 .poster-cards { display: flex; gap: 0.18in; height: 100%; }
@@ -666,8 +695,8 @@ invalidation.then(() => observer.disconnect());
   grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 0.25in;
 }
-.poster-side { grid-row: 1 / -1; display: flex; flex-direction: column; gap: 0.4in; font-size: 20pt; }
-.poster-side > section:last-child { margin-top: auto; }
+/* Sections spread evenly from top to bottom, at least 0.4in apart */
+.poster-side { grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between; gap: 0.4in; font-size: 20pt; }
 .poster-side h2 { font-size: 25pt; font-weight: 800; font-stretch: 112%; color: var(--card-a); margin: 0 0 0.1in; }
 .poster-side p + p { margin-top: 0.12in; }
 
@@ -708,8 +737,6 @@ invalidation.then(() => observer.disconnect());
   min-height: 0;
 }
 .panel-kicker { font-size: 16pt; font-weight: 600; color: var(--ink-muted); display: flex; gap: 0.1in; align-items: baseline; line-height: 1.25; }
-/* Row 1: every question gets two lines, so the three headlines line up */
-.panel-row1 .panel-kicker { min-height: 2.5em; }
 .nowrap { white-space: nowrap; }
 .poster :is(p, li, h2) { text-wrap: pretty; }
 .q-tag { flex: none; background: var(--card-a); color: #fff; font-weight: 900; border-radius: 0.05in; padding: 0.01in 0.07in; }
@@ -720,11 +747,6 @@ invalidation.then(() => observer.disconnect());
 .panel-why b { color: var(--card-a); }
 .chart-key { font-size: 16pt; color: var(--ink-muted); line-height: 1.25; }
 
-/* Q1: restaurants showing an A against first inspections scoring 0-13 */
-.pair { display: grid; gap: 0.05in; margin-bottom: 0.04in; }
-.pair-row { display: grid; grid-template-columns: 3.6in 1fr; align-items: center; font-size: 15pt; }
-.pair-track { background: var(--card-paper); height: 0.3in; }
-.pair-fill { display: flex; align-items: center; justify-content: flex-end; height: 100%; padding-right: 0.08in; box-sizing: border-box; background: var(--card-a); color: #fff; font-weight: 800; font-size: 16pt; }
 /* Q5: share of all citations, also the legend for the bars */
 .share-bar { display: flex; height: 0.4in; margin-bottom: 0.04in; font-size: 16pt; font-weight: 700; }
 .share-bar span { display: flex; align-items: center; padding: 0 0.1in; white-space: nowrap; }
@@ -776,6 +798,8 @@ invalidation.then(() => observer.disconnect());
 /* One cutoff style: a dashed ink line */
 .poster :is(.q1-cutoff line, .poster-bars svg > line, .q3-cutoff) { stroke: var(--ink) !important; stroke-width: 2px !important; stroke-dasharray: 6 4; }
 .poster :is(.q1-cutoff text, .q3-cutoff-label) { fill: var(--ink) !important; }
+/* The gridlines and the C-range line pass behind the Q1 notes: a white halo keeps the words whole */
+.poster .poster-q1 svg[data-sized] :is(.q1-cutoff, .q1-c-line) text { paint-order: stroke; stroke: #fff; stroke-width: calc(3pt * var(--u)); stroke-linejoin: round; }
 
 /* Q1 */
 .poster-q1 .q1-chart > svg:nth-of-type(2) { display: none; }
@@ -799,6 +823,7 @@ invalidation.then(() => observer.disconnect());
 .poster .poster-pest svg[data-sized] .poster-legend .poster-legend-title { font-size: calc(16pt * var(--u)) !important; font-weight: 700; }
 /* Q8: neutral grays (a closure is not a grade) */
 .poster-closed [fill="#3f9db2" i] { fill: #6b7385; }
+.poster-closed .tick line { display: none; }
 .poster-closed [stroke="#c2640f" i] { stroke: #6b7385; }
 .poster-closed [fill="#fbe8d4" i] { fill: #e3e6ec; }
 .poster .poster-closed svg[data-sized] .poster-callout { fill: var(--ink) !important; }
@@ -815,7 +840,7 @@ invalidation.then(() => observer.disconnect());
 .poster-map [fill="url(#q2-gray-hatch)"] { fill: var(--no-data); }
 /* Q3: one neutral box color and the shared cutoff */
 .poster-cuisine .q3-box { fill: var(--neutral); stroke: var(--ink); }
-.poster-cuisine .q3-median { stroke: var(--ink); }
+.poster-cuisine .q3-median { stroke: #fff; stroke-width: 4px; }
 .poster-cuisine :is(.q3-number, .q3-column-header) { display: none; }
 
 /* Print: the poster alone, at its real size */
