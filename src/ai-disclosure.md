@@ -16,6 +16,8 @@ Each team member lists how they used AI tools, milestone by milestone. Charts ma
 
 **Milestone 5 (presentation):** I used Claude (Opus 5.5) to build the click-through presentation page (`src/presentation.md`): the step layout, the photo cover with the magnifying-glass title, the Backstage link and the Start button, and the slide text drafted from our results. To reuse the charts in the talk, Claude moved the D3 code of the Q1–Q8 pages into shared files in `src/components/` without changing the charts, and merged Yabo's Milestone 4 Q7–Q8 changes into them. I chose the format, the order of the steps and the visual design, and reviewed every step before submitting.
 
+**Milestone 5 (poster):** I used Claude (Opus 5.5) to build the print-ready poster page (`src/poster.md`) from the site's shared chart components: the 36 × 24 in layout in three story rows, the charts restyled for print (text sized in printed points, grade colors only for the A, B and C score ranges, one red for Critical violations and pests), the headline, chart key and "why it matters" text drafted from our results, the conclusion panel and the QR codes. Claude also checked the poster against the poster requirements and added the pointer to this page. I chose the layout and the visual design, and reviewed the poster and its numbers before printing.
+
 ## Yiyang Zhang
 
 for milestone 2, I used ChatGPT(GPT6.1 Astra or Sol) to get suggestions on optimizing the project's directory structure, translate several technical terms, and rewrite tens of words or sentences in the documentation to improve readability. I also made 5-10 searches using Google Gemini. ChatGPT also helped me for color selection.
