@@ -180,6 +180,7 @@ python3 scripts/question-specific/plot-q4-q6.py       # base charts for the Mile
 - The Milestone 2 write-up for these questions is kept in [docs/Milestone2_Q4-Q6_draft.md](docs/Milestone2_Q4-Q6_draft.md).
 - The Milestone 2 pages for Q4, Q5 and Q6 and their data are kept unchanged in `src/milestone-2/`. The Milestone 3 versions are kept at [commit 7d99b2b](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/7d99b2b7810f15eaac4526d9d70e6e9bf1f7dbe1/src/questions). Each page links to both at the bottom.
 - The charts are drawn at the width of the page. On a phone the wide charts scroll sideways.
+- Helped review Simone's M5 write-up by checking the Q4 to Q6 figures and denominators against the processed data, correcting the chain-comparison interpretation and clarifying the pest-code definitions.
 
 </details>
 
@@ -249,7 +250,11 @@ The full statement for each member, milestone by milestone, is on the site's [AI
   - Advice on the repo structure, colors, page and article layout and chart design
   - One error check of the Milestone 2 write-up
 - **Human-made parts:**
-  - All Q4 to Q6 chart code, written without generative AI
+  - Developing the Q4 to Q6 charts and interactions, including the grade-card wall, violation charts and pest maps
+  - Choosing and refining the questions, deciding what comparisons to show, and making the final choices on layouts, colors, labels and tooltip content
+  - Drawing the sketches
+  - Designing and implementing two mini-games. In Q4, readers guess whether a branch has ever missed an A, then reveal its inspection history. In Q5, readers act as inspectors, select violations and see how the points affect the grade, with three missions to try
+  - Reviewing the explanations and deciding which suggestions to adopt
 - **Purpose:** clearer writing, design advice, looking up coding documentation (Gemini)
 
 ### Yabo Wang

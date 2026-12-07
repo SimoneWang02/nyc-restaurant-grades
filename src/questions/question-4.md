@@ -6,6 +6,16 @@ title: 4. Chain Restaurants
 
 We compare Dunkin, Starbucks and McDonald's. A chain has the same menu and the same kitchen rules in every branch, so you could expect its branches to get the same grade. We look at this in two ways: the card on the door today, and the score at the first inspection before that card.
 
+## Game: Walk in and guess
+
+You walk into a branch, picked at random, and see the card on the door. Did this branch ever miss an A at a first inspection? Guess, and the second card turns to show its worst first inspection score.
+
+```js
+display(walkIn(branches.filter(d => d.in_sample), scores, width));
+```
+
+<p class="q4-caption">Branches are picked from those with a card on the door and at least one first inspection from 2023 to 2026. The count under each button is yours, and the gray line is for all branches of that chain. Hover a small card to see the branch.</p>
+
 <div class="tip" label="Answer">
 
 - **On the door, yes.** At all three chains almost every graded branch shows an A.
@@ -24,7 +34,8 @@ const allScores = FileAttachment("/data/q1-scores.csv").csv({typed: true});
 ## The same A on the door, not at the first inspection
 
 ```js
-import {flipWall} from "../components/q4-flip.js";
+// import {flipWall} from "../components/q4-flip.js";
+import {flipWall, walkIn} from "../components/q4-flip.js";
 import {gradeDots, scoreBars} from "../components/q4.js";
 ```
 
@@ -39,6 +50,8 @@ display(flipWall(branches.filter(d => d.in_sample), scores, width));
 ```
 
 <p class="q4-caption">The front is the card from the most recent graded inspection, like in Q2. The back is the worst first inspection score from 2023 to 2026. Hover a card to see all its first inspections.</p>
+<!-- the caption with the play button, not used -->
+<!-- <p class="q4-caption">The front is the card from the most recent graded inspection, like in Q2. The back is the worst first inspection score from 2023 to 2026. Play runs the months, and a card shows its score in the month of each first inspection. Hover a card to see all its first inspections.</p> -->
 
 <!-- <p class="q4-caption">One dot is one branch. The grade is the card from the branch's most recent graded inspection, like in Q2. ${d3.sum(summary, d => d.branches)} branches in the 2026-11-02 snapshot. Hover a dot to see the branch.</p> -->
 
@@ -52,7 +65,16 @@ display(scoreBars(scores, allScores, scoreSummary, width));
 
 ## What the charts show
 
+```js
+const worstScore = d3.rollup(scores, v => d3.max(v, d => d.score), d => d.camis);
+const dunkinMissed = branches.filter(d => d.in_sample && d.card && d.chain === "Dunkin" && worstScore.get(d.camis) >= 14);
+```
+
+In the guessing game you see the door first, and it is almost always an A. The second card shows the worst first inspection score, in the color of the grade that score would get. ${dunkinMissed.length} Dunkin branches missed an A at least once, and ${dunkinMissed.filter(d => d.card === "A").length} of them show an A today. So the door does not help you guess.
+
 The first chart has one small card per branch. On the door side almost every card is a blue A. Flipped, each card shows the branch's worst first inspection score, in the color of the grade that score would get. Dunkin has the most green and orange.
+
+<!-- Play goes through the months from 2023 to 2026. When a branch has a first inspection, its card turns, shows that score and turns back to the door. Green and orange cards keep popping up all through the three years, but the wall always turns back to blue. The number next to each chain counts the first inspections so far and how many missed an A. -->
 
 <!-- The first chart has one row per chain and one column per grade card. Each dot is a branch, so a bigger group means more branches with that card. The highlight menu fades the other cards. Nearly all dots are in the A column, and the few that are not are mostly at Dunkin. -->
 
@@ -130,6 +152,7 @@ display(Inputs.table(shown, {
 <summary>Changes since Milestone 3</summary>
 
 - The dot chart is now a wall of grade cards that you can flip. The front is the card on the door, the back is the worst first inspection score of the branch.
+- New guessing game at the top: walk into a random branch, see the card on the door and guess if it ever missed an A. It keeps count of your guesses and the branches you visited.
 - The score chart uses the same three colors as the card backs: A range, B range and C range.
 - The page now follows the report order: question, short answer, charts, what they show and the full answer.
 - The tables, the branch list and the notes on finding the branches moved into this folded part. The sketch is on the Milestone 2 page.

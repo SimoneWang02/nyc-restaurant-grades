@@ -188,7 +188,7 @@ Somewhat, but less than within each cuisine. Among the ${largeCuisines.length} c
 display(scoreBars(chainScores, scores, scoreSummary, width))
 ```
 
-On the door, yes: at ${andList(chainSummary.map(d => d.chain))}, more than ${Math.floor(d3.min(chainSummary, d => d.pct_A))}% of graded branches show an A. At the first inspection they differ more: the share of first inspections that missed an A is ${andList(chains.map(d => `${Math.round(d.pct_missed_a)}% at ${d.chain}`))}, against ${Math.round(allRestaurants.pct_missed_a)}% citywide. A re-inspection usually fixes the card before a diner sees it.
+In our snapshot, more than ${Math.floor(d3.min(chainSummary, d => d.pct_A))}% of graded branches at ${andList(chainSummary.map(d => d.chain))} show an A. At the first inspection they differ more. The share of first inspections that missed an A is ${andList(chains.map(d => `${Math.round(d.pct_missed_a)}% at ${d.chain}`))}, against ${Math.round(allRestaurants.pct_missed_a)}% citywide. The latest recorded cards show similar grades across the three chains, while their first-inspection results vary.
 
 </section>
 
@@ -212,7 +212,7 @@ The most cited code, ${codes[0].code} ${codes[0].label.toLowerCase()}, comes up 
 display(html`<div class="writeup-map writeup-pest-map">${pestMap(ntaShapes, "any_pest", "All", {byNta, pests})}</div>`)
 ```
 
-${Math.round(q6.any_pest_pct)}% of routine first inspections cite at least one of the three. Among neighborhoods with 100 or more first inspections, the share runs from ${Math.round(pestLow.any_pest_pct)}% in ${pestLow.nta_name} to ${Math.round(pestHigh.any_pest_pct)}% in ${pestHigh.nta_name}. The three pests are not found in the same places, and where a restaurant is and what it serves overlap, so the charts can't say which of the two matters more.
+${Math.round(q6.any_pest_pct)}% of routine first inspections cite at least one selected pest code. These are 04L for mice or evidence of mice, 04M for cockroaches, and 04N for flies or other nuisance pests. Among neighborhoods with 100 or more first inspections, the share runs from ${Math.round(pestLow.any_pest_pct)}% in ${pestLow.nta_name} to ${Math.round(pestHigh.any_pest_pct)}% in ${pestHigh.nta_name}. The three pest-code categories have different geographic patterns, and where a restaurant is and what it serves overlap, so the charts can't say which of the two matters more.
 
 </section>
 
@@ -257,7 +257,7 @@ Roughly ${oneIn(closedShare).replace(/^(nearly|more than) /, "")} restaurants ha
 | Member | Questions | Data and code | Pages and deliverables |
 | --- | --- | --- | --- |
 | Simone Wang | Q1 to Q3 | `download.py`, `clean.py`, `eda.py`, `question-1.py` to `question-3.py`, `download-nta-boundaries.py`; the hand-written D3 histogram for Q1 | The Observable Framework site and its GitHub Pages deployment, the home, Dataset EDA and Violation Points pages, the Q1 to Q3 articles, the presentation, the poster, the Key Findings page and the write-ups |
-| Yiyang Zhang | Q4 to Q6 | `download-nta-lookup.py`, `question-4.py` to `question-6.py`, `plot-q4-q6.py` (sketch base charts), the hand-checked chain names; the D3 charts for Q4 to Q6 (card wall, inspector-sheet charts, pest maps) | The Q4 to Q6 articles and the Milestone 2 write-up for Q4 to Q6 |
+| Yiyang Zhang | Q4 to Q6 | `download-nta-lookup.py`, `question-4.py` to `question-6.py`, `plot-q4-q6.py` (sketch base charts), the hand-checked chain names; the D3 charts for Q4 to Q6 (card wall, inspector-sheet charts, pest maps) | The Q4 to Q6 articles and the Milestone 2 write-up for Q4 to Q6. Helped review Simone's M5 write-up by checking the Q4 to Q6 figures and denominators against the processed data, correcting the chain-comparison interpretation and clarifying the pest-code definitions. |
 | Yabo Wang | Q7 and Q8 | `question-7.py`, `question-8.py`; the Matplotlib sketches and the first D3 drafts for Q7 and Q8 | The Q7 and Q8 articles |
 
 All three chose the questions together in the proposal, and each member's AI use is listed below.
@@ -267,7 +267,7 @@ All three chose the questions together in the proposal, and each member's AI use
 | Member | Models | AI-aided parts | Human-made parts | Purpose |
 | --- | --- | --- | --- | --- |
 | Simone Wang | Claude (Opus 5.5) | Site setup and deployment; scaffolding and checking the download, cleaning and Q1 to Q3 scripts; the reference Q1 chart, the Q2 map (with its 2010 NTA boundary file) and the Q3 box plot; turning Q1 to Q3 into articles and drafting their Answer and Changes sections; chart fixes after Claude reviews; the presentation and poster pages; the Key Findings page, the Milestone 4 and final write-ups and the README updates | The hand-written D3 Q1 histogram; the Milestone 3 data-window and grade-grouping fixes; the page structure, the presentation's format, order and design, and the poster's layout and design; review and editing of every AI-made part | Writing and checking code, building charts, drafting text from our results, reviewing pages against the requirements |
-| Yiyang Zhang | ChatGPT (GPT-6.1 Astra and Sol); Gemini in Google Search | Wording, grammar and translation of the descriptions; advice on the repo structure, colors, page and article layout and chart design; one error check of the Milestone 2 write-up | All Q4 to Q6 chart code, written without generative AI | Clearer writing, design advice, looking up coding documentation (Gemini) |
+| Yiyang Zhang | ChatGPT (GPT-6.1 Astra and Sol); Gemini in Google Search | Wording, grammar and translation of the descriptions; advice on the repo structure, colors, page and article layout and chart design; one error check of the Milestone 2 write-up | Developing the Q4 to Q6 charts and interactions, including the grade-card wall, violation charts and pest maps. Choosing and refining the questions, deciding what comparisons to show, and making choices on layouts, colors, labels and tooltip content. Drawing the sketches. Designing and implementing two mini-games. | Clearer writing, design advice, looking up coding documentation (Gemini) |
 | Yabo Wang | Claude (Opus 5.5) | Writing and checking the Q7 and Q8 scripts and how they match records; rewriting and extending the D3 charts; turning the pages into article sections, the chart redesign and text drafts; looking up the city rules cited in the text; testing the pages | Most of the Matplotlib sketch code; the first drafts of the Q7 and Q8 pages with working D3 charts; running and checking the data; deciding what to keep and change | Writing and checking code, redesigning charts, drafting text |
 
 **This write-up** was drafted by Claude (Opus 5.5) from our site's pages and data, and reviewed and edited by the team. **The poster** was built by Simone with Claude (Opus 5.5), as described above; the poster points to our AI Disclosure page. The full statement, milestone by milestone, is on the [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) page, and every chart made with AI says so in a box on its own page.
