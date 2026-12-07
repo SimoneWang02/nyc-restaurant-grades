@@ -31,11 +31,13 @@ So an A on the door can come from a clean first inspection, or from a failed fir
 7. [Do restaurants that miss an A on the first inspection recover at the re-inspection?](./questions/question-7)
 8. [Which restaurants get closed, and how long does it take them to reopen?](./questions/question-8)
 
+The [Key Findings](./findings) page puts the eight answers together, and the [final write-up](./writeup) sums up the whole project.
+
 ---
 
 ## Poster
 
-The whole project on one 36 × 24 in page, for the poster session. Click the preview to open the print-ready PDF.
+The whole project on one 36 × 24 in page, for the poster session. Open it as a [web page](./poster), or click the preview for the print-ready PDF.
 
 ```js
 html`<a class="poster-preview" href=${FileAttachment("poster.pdf").href} target="_blank" rel="noopener">
