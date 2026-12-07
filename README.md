@@ -147,4 +147,8 @@ python3 scripts/question-specific/question-8.py   # follows each closure to its 
 
 ## AI Disclosure
 
-Each team member's AI use, per milestone, is on the site's [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) page (`src/ai-disclosure.md`). Add your own entries there under your name.
+Summary below. The full statement for each member, milestone by milestone, is on the site's [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) page (`src/ai-disclosure.md`).
+
+- **Simone Wang** used Claude (Opus 5.5) to set up the site and scaffold the data and Q1–Q3 scripts, make the Q2 map, the Q3 box plot and a reference Q1 chart, turn Q1 into an article, and build the presentation and poster pages. She wrote her own Q1 histogram, chose the structure and design, and reviewed all of it.
+- **Yiyang Zhang** used ChatGPT (GPT 6.1 Astra/Sol) for wording and translation and for advice on the repo structure, colors, page layout and chart design, and Gemini to search coding documentation. The Q4–Q6 chart code was written without generative AI.
+- **Yabo Wang** used Claude (Opus 5.5) to write and check the Q7–Q8 data scripts, rewrite and extend his D3 charts, and turn the Q7–Q8 pages into article sections, including the chart redesign and text drafts. He wrote most of the sketch code and the first D3 drafts, ran and checked the data, and decided what to keep and change.
