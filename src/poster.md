@@ -264,48 +264,42 @@ function posterPestMap() {
   const features = topojson.feature(ntaShapes, ntaShapes.objects.ntas).features;
   const projection = d3.geoMercator().fitExtent([[10, 50], [890, 710]], {type: "FeatureCollection", features});
   const path = d3.geoPath(projection);
-  const labels = d3.select(svg).append("g").attr("class", "poster-map-labels").attr("pointer-events", "none");
-  // Borough names and pest rates (all first inspections in the borough), as on the Q2 map
+  // Borough names and pest rates (all first inspections in the borough), placed as on the Q2 map:
+  // Manhattan and Staten Island on the left, Bronx and Queens in a column on the right, Brooklyn below
   const boroOfNta = new Map(ntaShapes.objects.ntas.geometries.map(g => [g.properties.nta, g.properties.boro]));
-  const nudge = {Manhattan: [-90, -40, "end"], "Staten Island": [0, 0, "middle"], Queens: [40, 0, "middle"], Bronx: [10, -30, "middle"], Brooklyn: [0, 0, "middle"]};
-  for (const boro of ["Manhattan", "Bronx", "Brooklyn", "Queens", "Staten Island"]) {
+  const place = {
+    Manhattan: ([x, y]) => ({at: [x - 90, y - 40, "end"], from: [x - 84, y - 36]}),
+    Bronx: () => ({at: [800, 95, "start"], from: [790, 105]}),
+    Queens: () => ({at: [800, 320, "start"], from: [790, 330]}),
+    Brooklyn: () => ({at: [470, 640, "middle"], from: [470, 612]}),
+    "Staten Island": () => ({at: [115, 585, "end"], from: [125, 575]}),
+  };
+  boroughCallouts(svg, Object.entries(place).map(([boro, placement]) => {
     const merged = topojson.merge(ntaShapes, ntaShapes.objects.ntas.geometries.filter(g => g.properties.boro === boro));
-    const [x, y] = path.centroid(merged);
-    const [dx, dy, anchor] = nudge[boro];
     const rows = byNta.filter(d => boroOfNta.get(d.nta) === boro);
-    const rate = d3.sum(rows, d => d.any_pest) / d3.sum(rows, d => d.inspections);
-    if (boro === "Manhattan") labels.append("line").attr("class", "poster-leader").attr("x1", x + dx + 6).attr("y1", y + dy + 4).attr("x2", x - 4).attr("y2", y);
-    const label = labels.append("text").attr("x", x + dx).attr("y", y + dy).attr("text-anchor", anchor);
-    label.append("tspan").attr("x", x + dx).attr("class", "poster-borough-name").text(boro);
-    label.append("tspan").attr("x", x + dx).attr("dy", "1.1em").attr("class", "poster-borough-share").text(percent(rate));
-  }
+    const to = path.centroid(merged);
+    return {name: boro, value: percent(d3.sum(rows, d => d.any_pest) / d3.sum(rows, d => d.inspections)), to, ...placement(to)};
+  }));
   // Legend in its own column left of the map, laid out like the Q2 legend: title, color bar, ticks, gray key.
-  // The view box grows to the left to make the column, so the map keeps its size.
-  const legendWidth = 480, column = 580;  // wide enough that the two end labels don't touch
-  svg.setAttribute("viewBox", [-column, 0, 900 + column, 720].join(" "));
+  // The view box grows to the left to make the column, and a little to the right for the Queens label,
+  // so the map keeps its size.
+  const legendWidth = 460, column = 580, right = 20;  // the ramp, with room past its ends for the end labels
+  svg.setAttribute("viewBox", [-column, 0, 900 + column + right, 720].join(" "));
   const oldBar = svg.querySelector('rect[fill^="url(#q6-gradient"]');
   oldBar.nextElementSibling.nextElementSibling.remove();  // the component's title
   oldBar.nextElementSibling.remove();                      // its axis
   oldBar.remove();
-  const city = pests.find(d => d.pest === "any_pest").pct_inspections;
-  const at = value => legendWidth * (value - pestScale[0]) / (pestScale[1] - pestScale[0]);
-  const legend = d3.select(svg).append("g").attr("class", "poster-legend").attr("transform", `translate(${-column + 30}, 250)`);
-  legend.append("text").attr("class", "poster-legend-title").text("First inspections with pests");
-  legend.append("rect").attr("y", "0.5em").attr("width", legendWidth).attr("height", "1em").attr("fill", "url(#q6-gradient)");
-  // Ticks: the citywide rate right under its tick, the two ends of the scale on the line below
-  const ticks = [
-    [city, `city ${city.toFixed(0)}%`, "middle", "2.85em"],
-    [pestScale[0], `${pestScale[0]}% or less`, "start", "4.05em"],
-    [pestScale[1], `${pestScale[1]}% or more`, "end", "4.05em"],
-  ];
-  for (const [value, label, anchor, y] of ticks) {
-    legend.append("line").attr("x1", at(value)).attr("x2", at(value)).attr("y1", "1.5em").attr("y2", "1.85em").attr("stroke", "currentColor");
-    legend.append("text").attr("x", at(value)).attr("y", y).attr("text-anchor", anchor).text(label);
-  }
+  const city = pests.find(d => d.pest === "any_pest").pct_inspections / 100;
+  const legend = d3.select(svg).append("g").attr("class", "poster-legend").attr("transform", `translate(${-column + 55}, 250)`);
+  const bottom = rampLegend(legend, {
+    title: ["Share of first inspections", "finding mice, roaches or flies"],
+    width: legendWidth, domain: pestScale.map(v => v / 100), step: 0.04, city,
+    ramp: place => place(legend.append("rect").attr("width", legendWidth).attr("fill", "url(#q6-gradient)")),
+  });
   // Not-compared areas: a gray swatch, as on the Q2 map
   const grayKey = legend.append("g").attr("class", "poster-gray-key");
-  grayKey.append("rect").attr("y", "4.9em").attr("width", "1em").attr("height", "1em").attr("fill", noData).attr("stroke", "#b9c0cc");
-  const grayText = grayKey.append("text").attr("x", "1.4em").attr("y", "5.75em");
+  grayKey.append("rect").attr("y", `${bottom + 0.8}em`).attr("width", "1em").attr("height", "1em").attr("fill", noData).attr("stroke", "#b9c0cc");
+  const grayText = grayKey.append("text").attr("x", "1.4em").attr("y", `${bottom + 1.65}em`);
   grayText.append("tspan").text(`Gray: under ${q6.min_inspections}`);
   grayText.append("tspan").attr("x", "1.4em").attr("dy", "1.2em").text("first inspections");
   return node;
@@ -352,52 +346,100 @@ function posterGradeMap() {
   const color = d3.scaleSequential(navyRamp).domain([ntaP10, ntaP90]).clamp(true);
   d3.select(svg).selectAll(".q2-nta")
     .attr("fill", function (d) { return this.getAttribute("fill").startsWith("url") ? noData : color(shareA(d.row)); });
-  // Legend redrawn like Q6's: title, ramp, the two ends of the scale, the citywide share under them
+  // Legend drawn like Q6's (rampLegend); its height is set in the CSS, in the legend's ems
   const legendSvg = node.querySelector(".q2-controls svg");
-  const legendWidth = 260;
+  const legendWidth = 236;
   legendSvg.replaceChildren();
-  const legend = d3.select(legendSvg).attr("height", 96);
-  legend.append("text").attr("y", 10).text("Restaurants with an A");
-  legend.append("g").selectAll("rect").data(d3.range(0, 1, 1 / 64)).join("rect")
-    .attr("x", t => t * legendWidth).attr("y", 16).attr("width", legendWidth / 64 + 0.5).attr("height", 20).attr("fill", t => navyRamp(t));
-  const at = value => legendWidth * (value - ntaP10) / (ntaP90 - ntaP10);
-  const ticks = legend.append("g").attr("transform", "translate(0, 36)");
-  for (const [value, label, anchor, y] of [
-    [cityShareA, `city ${percent(cityShareA)}`, "middle", "1.3em"],
-    [ntaP10, `${percent(ntaP10)} or less`, "start", "2.5em"],
-    [ntaP90, `${percent(ntaP90)} or more`, "end", "2.5em"],
-  ]) {
-    ticks.append("line").attr("x1", at(value)).attr("x2", at(value)).attr("y2", 5).attr("stroke", "currentColor");
-    ticks.append("text").attr("x", at(value)).attr("y", y).attr("text-anchor", anchor).text(label);
-  }
+  legendSvg.removeAttribute("height");
+  rampLegend(d3.select(legendSvg).append("g").attr("transform", "translate(16, 0)"), {
+    title: ["Share of restaurants", "showing an A"],
+    width: legendWidth, domain: [ntaP10, ntaP90], step: 0.05, city: cityShareA, top: 1,
+    box: (rect, y, height) => rect.style("y", `calc(${y} * 14pt * var(--z))`).style("height", `calc(${height} * 14pt * var(--z))`),
+    ramp: place => d3.select(legendSvg).select("g").selectAll(".poster-ramp-step").data(d3.range(0, 1, 1 / 64)).join("rect")
+      .attr("class", "poster-ramp-step").attr("x", t => t * legendWidth).attr("width", legendWidth / 64 + 0.5).attr("fill", t => navyRamp(t))
+      .call(place),
+  });
   const grayText = node.querySelector(".q2-gray-key > span:last-child");
   if (grayText) grayText.textContent = `Gray: park, cemetery, airport, or under ${q2.min_restaurants} restaurants`;
-  const legendTitle = legendSvg.querySelector(":scope > text");
-  legendTitle?.setAttribute("class", "poster-legend-title");
-  legendTitle?.setAttribute("dy", "-0.35em");
-  // Borough names and A shares on top
+  // Borough names and A shares beside the map: Manhattan and Staten Island on the left,
+  // Bronx and Queens in a column on the right (the SVG grows to make it), Brooklyn below
   const height = Math.min(640, Math.round(width * 0.95));
   const features = topojson.feature(ntaShapes, ntaShapes.objects.ntas).features;
   const projection = d3.geoMercator().fitExtent([[10, 10], [width - 10, height - 10]], {type: "FeatureCollection", features});
   const path = d3.geoPath(projection);
-  const nudge = {Manhattan: [-40, -14, "end"], "Staten Island": [0, 6, "middle"], Queens: [22, 0, "middle"], Bronx: [0, -6, "middle"], Brooklyn: [0, 4, "middle"]};
-  const labels = d3.select(svg).append("g").attr("class", "poster-map-labels").attr("pointer-events", "none");
-  for (const borough of d3.select(svg).selectAll(".q2-borough").data()) {
-    const [x, y] = path.centroid(borough);
-    const [dx, dy, anchor] = nudge[borough.row.boro] ?? [0, 0, "middle"];
-    if (borough.row.boro === "Manhattan") labels.append("line").attr("class", "poster-leader").attr("x1", x + dx + 4).attr("y1", y + dy + 4).attr("x2", x - 2).attr("y2", y);
-    const label = labels.append("text").attr("x", x + dx).attr("y", y + dy).attr("text-anchor", anchor);
-    label.append("tspan").attr("x", x + dx).attr("class", "poster-borough-name").text(borough.row.boro);
-    label.append("tspan").attr("x", x + dx).attr("dy", "1.1em").attr("class", "poster-borough-share").text(percent(shareA(borough.row)));
-  }
+  const right = 80;
+  svg.setAttribute("width", width + right);
+  const place = {
+    Manhattan: ([x, y]) => ({at: [x - 40, y - 14, "end"], from: [x - 36, y - 10]}),
+    Bronx: () => ({at: [width + 5, 40, "start"], from: [width - 1, 47]}),
+    Queens: () => ({at: [width + 5, 245, "start"], from: [width - 1, 252]}),
+    Brooklyn: () => ({at: [255, 456, "middle"], from: [255, 438]}),
+    "Staten Island": () => ({at: [80, 280, "middle"], from: [85, 320]}),
+  };
+  boroughCallouts(svg, d3.select(svg).selectAll(".q2-borough").data().map(borough => {
+    const to = path.centroid(borough);
+    return {name: borough.row.boro, value: percent(shareA(borough.row)), to, ...place[borough.row.boro](to)};
+  }));
   return node;
 }
 
+// A color legend that says what is colored: a title (the measure),
+// the citywide value marked on the ramp, and ticks every step, the two ends as "≤" and "+" since areas
+// beyond them take the end colors. Tick labels are centered, so the end ones stick out past the ramp:
+// leave them room. x is in the SVG's units, y in ems of the legend text, starting at top.
+// Shapes are placed by box(rect, y, height) in ems: Q2's legend sits in a zoomed HTML box, where Chrome
+// zooms an SVG shape's em lengths twice, so it places them with CSS instead.
+// Returns where it ends, in ems, for what goes under it.
+function rampLegend(g, {title, width, domain: [lo, hi], step, city, ramp, top = 0,
+                        box = (rect, y, height) => rect.attr("y", `${y}em`).attr("height", `${height}em`)}) {
+  const at = value => width * (value - lo) / (hi - lo);
+  const em = value => `${top + value}em`;
+  const mark = (x, w, y, height) => box(g.append("rect").attr("x", x - w / 2).attr("width", w).attr("fill", "currentColor"), top + y, height);
+  const titleText = g.append("text").attr("class", "poster-legend-title").attr("y", em(0));
+  title.forEach((line, i) => titleText.append("tspan").attr("x", 0).attr("dy", i ? "1.15em" : null).text(line));
+  // NYC overall: a rule through the ramp, labeled above it
+  g.append("text").attr("class", "poster-legend-city").attr("x", at(city)).attr("y", em(3.1)).attr("text-anchor", "middle").text(`NYC overall ${percent(city)}`);
+  ramp(rect => box(rect, top + 3.6, 1));
+  mark(at(city), width / 120, 3.35, 1.35);
+  // Ticks every step inside the ends, none so close to an end that the labels would touch
+  const inner = d3.range(Math.ceil(lo / step - 1e-9) * step, hi, step).filter(v => v - lo > 0.12 * (hi - lo) && hi - v > 0.12 * (hi - lo));
+  const ticks = [[lo, `≤${percent(lo)}`], ...inner.map(v => [v, percent(v)]), [hi, `${percent(hi)}+`]];
+  for (const [value, label] of ticks) {
+    mark(at(value), width / 240, 4.6, 0.35);
+    g.append("text").attr("x", at(value)).attr("y", em(5.9)).attr("text-anchor", "middle").text(label);
+  }
+  return top + 5.9;
+}
+
+// Borough names and figures sit in the water or the margin, never on a neighborhood: a leader runs from
+// each label (from) to a dot in its borough (to). at is the label's first baseline and its text anchor.
+function boroughCallouts(svg, callouts) {
+  const labels = d3.select(svg).append("g").attr("class", "poster-map-labels").attr("pointer-events", "none");
+  for (const {name, value, at: [x, y, anchor], from, to} of callouts) {
+    for (const className of ["poster-leader-casing", "poster-leader"]) {
+      labels.append("line").attr("class", className).attr("x1", from[0]).attr("y1", from[1]).attr("x2", to[0]).attr("y2", to[1]);
+    }
+    labels.append("circle").attr("class", "poster-leader-end").attr("cx", to[0]).attr("cy", to[1]);
+    const label = labels.append("text").attr("x", x).attr("y", y).attr("text-anchor", anchor);
+    label.append("tspan").attr("x", x).attr("class", "poster-borough-name").text(name);
+    label.append("tspan").attr("x", x).attr("dy", "1.1em").attr("class", "poster-borough-share").text(value);
+  }
+}
+
 function posterCuisines() {
-  const width = 760;
-  const node = cuisineBoxPlot(topCuisines, {width, sortBy: "First inspections"});
+  const width = 760, rowHeight = 21;  // rows tall enough that the chart fills the panel's height
+  const node = cuisineBoxPlot(topCuisines, {width, sortBy: "First inspections", rowHeight});
   const svg = node.querySelector(":scope > svg");
-  svg.setAttribute("width", width - 204);
+  // Drop the right-hand number columns (keeping room for the last tick label) and the top axis's margin
+  const shown = width - 190, crop = 22, height = +svg.getAttribute("height");
+  svg.setAttribute("width", shown);
+  svg.setAttribute("height", height - crop);
+  svg.setAttribute("viewBox", [0, crop, shown, height - crop].join(" "));
+  // Each median spans its box exactly, drawn over the cutoff line
+  for (const line of svg.querySelectorAll(".q3-median")) {
+    line.setAttribute("y1", +line.getAttribute("y1") + 2);
+    line.setAttribute("y2", +line.getAttribute("y2") - 2);
+  }
   // One score axis (the bottom one), the cutoff named like the other charts
   for (const g of svg.querySelectorAll("g")) {
     const tick = g.querySelector(":scope > .tick text");
@@ -518,7 +560,7 @@ function posterCuisines() {
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q6</span>Where do mice, roaches and flies show up most?</p>
   <h2>About ${Math.round(q6.any_pest_pct / 10)} in 10 first inspections find mice, roaches or flies, in every borough</h2>
-  <div class="panel-chart poster-pest"><div class="panel-chart-inner" style="--w: 560px">${posterPestMap()}</div></div>
+  <div class="panel-chart poster-pest"><div class="panel-chart-inner" style="--w: 568px">${posterPestMap()}</div></div>
   <p class="panel-why"><b>Why it matters:</b> pests aren't a problem of a few bad areas: they turn up across the city, and an A doesn't say which kitchens had them.</p>
 </section>
 <section class="panel">
@@ -532,14 +574,14 @@ function posterCuisines() {
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q2</span>How much does the share of A grades vary by borough and neighborhood?</p>
   <h2>The boroughs are within ${boroughPoints} points of each other; most neighborhoods within ${Math.round(100 * (ntaP90 - ntaP10))}</h2>
-  <div class="panel-chart poster-map"><div class="panel-chart-inner" style="--w: 860px">${posterGradeMap()}</div></div>
+  <div class="panel-chart poster-map"><div class="panel-chart-inner" style="--w: 900px">${posterGradeMap()}</div></div>
   <p class="panel-why"><b>Why it matters:</b> A shares differ by only a few points from place to place, so an address says little about a restaurant's own kitchen.</p>
 </section>
 <section class="panel">
   <p class="panel-kicker"><span class="q-tag">Q3</span>How much do scores differ by cuisine?</p>
   <h2>Almost every cuisine sits on both sides of the A cutoff</h2>
-  <p class="chart-key">Box: the middle half of a cuisine's first-inspection scores; white line: the median; whiskers: up to 1.5 × the box length. The ${topCuisines.length} most inspected cuisines.</p>
-  <div class="panel-chart poster-cuisine"><div class="panel-chart-inner" style="--w: 556px">${posterCuisines()}</div></div>
+  <p class="chart-key">Box: the middle half of a cuisine's first-inspection scores; dark line: the median; whiskers: up to 1.5 × the box length. The ${topCuisines.length} most inspected cuisines.</p>
+  <div class="panel-chart poster-cuisine"><div class="panel-chart-inner" style="--w: 570px">${posterCuisines()}</div></div>
   <p class="panel-why"><b>Why it matters:</b> what a restaurant serves says little too. In ${straddling} of ${q3.cuisines} cuisines, the middle half of scores crosses from A into B.</p>
 </section>
 <section class="panel panel-end">
@@ -791,6 +833,8 @@ invalidation.then(() => observer.disconnect());
 .poster .panel-chart svg[data-sized] .poster-borough-name { font-size: calc(14pt * var(--u)); font-weight: 500; }
 .poster .panel-chart svg[data-sized] .poster-borough-share { font-size: calc(20pt * var(--u)); font-weight: 700; }
 .poster-leader { stroke: var(--ink); stroke-width: calc(1.5pt * var(--u)); }
+.poster-leader-casing { stroke: #fff; stroke-width: calc(4pt * var(--u)); stroke-linecap: round; }
+.poster-leader-end { r: calc(3pt * var(--u)); fill: var(--ink); stroke: #fff; stroke-width: calc(1.5pt * var(--u)); }
 
 .poster-map-labels text, .poster-halo { paint-order: stroke; stroke: #fff; stroke-width: calc(2.5pt * var(--u)); stroke-linejoin: round; fill: var(--ink); }
 /* One cutoff style: a dashed ink line */
@@ -819,6 +863,7 @@ invalidation.then(() => observer.disconnect());
 .poster .poster-pest svg[data-sized] .poster-legend { font-size: calc(14pt * var(--u)); color: var(--ink); }
 .poster .poster-pest svg[data-sized] .poster-legend text { font-size: calc(14pt * var(--u)) !important; fill: var(--ink); }
 .poster .poster-pest svg[data-sized] .poster-legend .poster-legend-title { font-size: calc(16pt * var(--u)) !important; font-weight: 700; }
+.poster .poster-legend-city { font-weight: 700; }
 /* Q8: neutral grays (a closure is not a grade) */
 .poster-closed [fill="#3f9db2" i] { fill: #6b7385; }
 .poster-closed .tick line { display: none; }
@@ -828,7 +873,7 @@ invalidation.then(() => observer.disconnect());
 /* Q2: neighborhoods shown, legend beside the map, no-data areas flat gray like Q6 */
 .poster-map .q2-map { display: flex; align-items: center; gap: 24px; }
 .poster-map .q2-controls { flex-direction: column; align-items: flex-start; width: 272px; flex: none; margin: 0; }
-.poster-map .q2-controls svg { overflow: visible; margin-top: calc(14pt * var(--z)); }
+.poster-map .q2-controls svg { overflow: visible; color: var(--ink); height: calc(6.7 * 14pt * var(--z)); }
 .poster .poster-map .q2-controls svg text { font-size: calc(14pt * var(--z)) !important; fill: var(--ink); }
 .poster .poster-map .q2-controls svg .poster-legend-title { font-size: calc(16pt * var(--z)) !important; font-weight: 700; }
 .poster-map .q2-gray-key { align-self: stretch; font-size: calc(15pt * var(--z)); line-height: 1.25; margin-top: calc(10pt * var(--z)); }
@@ -837,8 +882,8 @@ invalidation.then(() => observer.disconnect());
 .poster-map .q2-nta.q2-hidden { opacity: 1; }
 .poster-map [fill="url(#q2-gray-hatch)"] { fill: var(--no-data); }
 /* Q3: one neutral box color and the shared cutoff */
-.poster-cuisine .q3-box { fill: var(--neutral); stroke: var(--ink); }
-.poster-cuisine .q3-median { stroke: #fff; stroke-width: 4px; }
+.poster-cuisine .q3-box { fill: var(--neutral); stroke: none; }
+.poster-cuisine .q3-median { stroke: var(--ink); stroke-width: 4px; }
 .poster-cuisine :is(.q3-number, .q3-column-header) { display: none; }
 
 /* Print: the poster alone, at its real size */

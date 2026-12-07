@@ -2,7 +2,7 @@ import * as d3 from "npm:d3";
 import {unscaledPointer} from "./pointer.js";
 
 // Box plot of first-inspection scores, one row per cuisine, with the counts and the outliers written next to each row
-export function cuisineBoxPlot(data, {width, sortBy}) {
+export function cuisineBoxPlot(data, {width, sortBy, rowHeight = 18}) {
     const compact = width < 560;
     const format = d3.format(",");
 
@@ -26,8 +26,6 @@ export function cuisineBoxPlot(data, {width, sortBy}) {
         bottom: 44,
         left: compact ? 112 : 190
     };
-
-    const rowHeight = 18;
 
     const dims = {
         width: width,
