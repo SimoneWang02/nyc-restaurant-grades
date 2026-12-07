@@ -1,44 +1,33 @@
-<div align="center">
-
-# Behind the A
-
-### What NYC Restaurant Grades Tell You
-
-**Team Night's Watch:** Simone Wang (sw7317) · Yabo Wang (yw10450) · Yiyang Zhang (yz12500)<br>
-NYU CS-GY 6313 Information Visualization, Fall 2026 · Built with Observable Framework and D3
-
-**[Live site](https://simonewang02.github.io/nyc-restaurant-grades/)** · **[Poster (PDF)](src/poster.pdf)** · **[Final write-up (PDF)](docs/Milestone5_writeup.pdf)** · **[Milestone 4 write-up](docs/Milestone4_writeup.md)**
-
-[Deliverables](#final-deliverables) · [Run the site](#run-the-site) · [Questions](#questions) · [Data](#data) · [Rebuild the data](#rebuild-the-data-optional) · [Work Distribution](#work-distribution) · [Milestones](#milestones) · [AI Disclosure](#ai-disclosure)
-
-</div>
+# Behind the A: What NYC Restaurant Grades Tell You
 
 Every New York restaurant posts a letter grade by its door. This project looks at what an A actually tells a diner: how restaurants earn it, where and for whom it is harder to get, which violations are behind low scores, and what happens to restaurants that fail.
 
-## Final deliverables
+Built with Observable Framework and D3 for NYU CS-GY 6313 Information Visualization (Fall 2026).
 
-<table>
-<tr>
-<td width="60%" valign="top">
-<a href="src/poster.pdf"><img src="src/images/poster-preview.jpg" alt="The Behind the A poster: click to open the print-ready PDF" width="100%"></a>
-<p align="center"><b>Poster: the final presentation deliverable</b> (36 x 24 in)<br><a href="https://simonewang02.github.io/nyc-restaurant-grades/poster">web page</a> · <a href="src/poster.pdf">print-ready PDF</a></p>
-</td>
-<td width="40%" valign="middle">
-<a href="https://simonewang02.github.io/nyc-restaurant-grades/presentation"><img src="src/images/presentation-preview.jpg" alt="The cover of the presentation: click to open it on the live site" width="100%"></a>
-<p align="center"><b>Presentation</b> (extra, alongside the poster)<br><a href="https://simonewang02.github.io/nyc-restaurant-grades/presentation">click-through slides</a></p>
-</td>
-</tr>
-</table>
+## Team: Night's Watch
 
-- **Final write-up:** [`docs/Milestone5_writeup.pdf`](docs/Milestone5_writeup.pdf), printed from the [write-up page](https://simonewang02.github.io/nyc-restaurant-grades/writeup) (`src/writeup.md`)
-- **Milestone 4 write-up:** [`docs/Milestone4_writeup.md`](docs/Milestone4_writeup.md): the question articles, team contributions and changes since Milestone 3
-- **Dashboard (live site):** https://simonewang02.github.io/nyc-restaurant-grades/ (to run it on your computer, see [Run the site](#run-the-site))
-- **Key Findings:** [the answers to all eight questions on one page](https://simonewang02.github.io/nyc-restaurant-grades/findings)
-- **Poster:** [web page](https://simonewang02.github.io/nyc-restaurant-grades/poster) and the print-ready PDF [`src/poster.pdf`](src/poster.pdf) (36 x 24 in)
-- **Presentation:** [click-through slides](https://simonewang02.github.io/nyc-restaurant-grades/presentation)
-- **Earlier milestones:** the [Milestones](#milestones) table lists the branch and commit of each one
+- Simone Wang (sw7317)
+- Yabo Wang (yw10450)
+- Yiyang Zhang (yz12500)
 
-## Run the site
+## Final Deliverables
+
+1. **Dashboard (live site):** https://simonewang02.github.io/nyc-restaurant-grades/
+   - To run it on your computer, see [Run the Site](#run-the-site).
+2. **Key Findings:** [the answers to all eight questions on one page](https://simonewang02.github.io/nyc-restaurant-grades/findings)
+3. **Poster** (36 x 24 in)
+   - Web page: [simonewang02.github.io/nyc-restaurant-grades/poster](https://simonewang02.github.io/nyc-restaurant-grades/poster)
+   - Print-ready PDF: [`src/poster.pdf`](src/poster.pdf)
+
+   <a href="src/poster.pdf"><img src="src/images/poster-preview.jpg" alt="The Behind the A poster: click to open the print-ready PDF" width="100%"></a>
+
+4. **Presentation:** [click-through slides](https://simonewang02.github.io/nyc-restaurant-grades/presentation)
+
+   <a href="https://simonewang02.github.io/nyc-restaurant-grades/presentation"><img src="src/images/presentation-preview.jpg" alt="The cover of the presentation: click to open it on the live site" width="60%"></a>
+
+The write-ups for each milestone, including the final write-up, are listed under [Milestones and Write-ups](#milestones-and-write-ups).
+
+## Run the Site
 
 Requires Node.js 18 or later. From the repo root:
 
@@ -50,38 +39,47 @@ npm run clean     # clear the Framework cache
 ```
 
 > [!TIP]
-> The processed data the pages read is committed in `src/data/`, so nothing needs to be downloaded. Rebuilding it from NYC Open Data is optional: see [Rebuild the data](#rebuild-the-data-optional).
+> The processed data the pages read is committed in `src/data/`, so nothing needs to be downloaded. Rebuilding it from NYC Open Data is optional: see [Rebuild the Data](#rebuild-the-data-optional).
 
 ## Questions
 
 Each question is one article on the site.
 
-| # | Question | Article | By |
-| --- | --- | --- | --- |
-| 1 | How does a restaurant earn its A, and how are first-inspection scores distributed? | [Earning an A](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-1) | Simone Wang |
-| 2 | How much does the share of A grades vary by borough and neighborhood? | [A Grades by Neighborhood](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-2) | Simone Wang |
-| 3 | How much do scores differ by cuisine? | [Scores by Cuisine](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-3) | Simone Wang |
-| 4 | Do branches of the same chain get similar grades? | [Chain Restaurants](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-4) | Yiyang Zhang |
-| 5 | Which violations are cited most often, and what share of them are critical? | [Violations](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-5) | Yiyang Zhang |
-| 6 | Where do mice, roaches and flies show up most? | [Pests](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-6) | Yiyang Zhang |
-| 7 | Do restaurants that miss an A on the first inspection recover at the re-inspection? | [Recovering from a Missed A](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-7) | Yabo Wang |
-| 8 | Which restaurants get closed, and how long does it take them to reopen? | [Closures and Reopening](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-8) | Yabo Wang |
+1. [How does a restaurant earn its A, and how are first-inspection scores distributed?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-1) (Simone Wang)
+2. [How much does the share of A grades vary by borough and neighborhood?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-2) (Simone Wang)
+3. [How much do scores differ by cuisine?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-3) (Simone Wang)
+4. [Do branches of the same chain get similar grades?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-4) (Yiyang Zhang)
+5. [Which violations are cited most often, and what share of them are critical?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-5) (Yiyang Zhang)
+6. [Where do mice, roaches and flies show up most?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-6) (Yiyang Zhang)
+7. [Do restaurants that miss an A on the first inspection recover at the re-inspection?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-7) (Yabo Wang)
+8. [Which restaurants get closed, and how long does it take them to reopen?](https://simonewang02.github.io/nyc-restaurant-grades/questions/question-8) (Yabo Wang)
 
 The [Key Findings](https://simonewang02.github.io/nyc-restaurant-grades/findings) page sums up the answers.
 
 ## Data
 
-- **DOHMH New York City Restaurant Inspection Results** (NYC Open Data, `43nn-pn8j`): https://data.cityofnewyork.us/d/43nn-pn8j<br>
-  Collected by NYC Health Department inspectors during unannounced inspections. One row per violation per inspection; covers currently active restaurants and about three years of inspections. Updated daily, so we work from a dated snapshot.
-- **2010 Neighborhood Tabulation Areas** (NYC Department of City Planning), used as the base map for Q2 and Q6. The inspection data uses 2010 NTA codes, so the maps use 2010 NTAs too (not the newer 2020 ones). NYC Open Data no longer has the 2010 NTA boundary file, so we build it from DCP's [2010 Census Tracts](https://data.cityofnewyork.us/City-Government/2010-Census-Tracts/bmjq-373p) table: 2010 NTAs are made of whole tracts, and merging the tracts by their `ntacode` gives the NTA shapes (`scripts/download-nta-boundaries.py`, output `src/data/nta-2010.json`).
+- **DOHMH New York City Restaurant Inspection Results** (NYC Open Data, `43nn-pn8j`): https://data.cityofnewyork.us/d/43nn-pn8j
+  - Collected by NYC Health Department inspectors during unannounced inspections.
+  - One row per violation per inspection; covers currently active restaurants and about three years of inspections.
+  - Updated daily, so we work from a dated snapshot.
+- **2010 Neighborhood Tabulation Areas** (NYC Department of City Planning), the base map for Q2 and Q6.
+  - The inspection data uses 2010 NTA codes, so the maps use 2010 NTAs too (not the newer 2020 ones).
+  - NYC Open Data no longer has the 2010 NTA boundary file, so we build it from DCP's [2010 Census Tracts](https://data.cityofnewyork.us/City-Government/2010-Census-Tracts/bmjq-373p) table: 2010 NTAs are made of whole tracts, and merging the tracts by their `ntacode` gives the NTA shapes (`scripts/download-nta-boundaries.py`, output `src/data/nta-2010.json`).
 
-**Access.** The raw CSV (one file per snapshot, well over GitHub's 100 MB file limit) is not stored in this repo, so it has to be downloaded from NYC Open Data, with `scripts/download.py` or by hand from the link below, into `data/raw/` (ignored by git). The data is public: no account or API key is needed. It is updated daily, so a new download gives slightly different numbers. The cleaned tables in `data/interim/` are also too large for the repo and are rebuilt by `clean.py`. The small processed files the site reads are committed in `src/data/`, and the 2010 NTA shapes in `src/data/nta-2010.json`.
+### Access
+
+- The raw CSV is not stored in this repo: one file per snapshot is well over GitHub's 100 MB file limit.
+- It has to be downloaded from NYC Open Data into `data/raw/` (ignored by git), with `scripts/download.py` or by hand from the link below.
+- The data is public: no account or API key is needed.
+- It is updated daily, so a new download gives slightly different numbers.
+- The cleaned tables in `data/interim/` are also too large for the repo; `clean.py` rebuilds them.
+- The small processed files the site reads are committed in `src/data/`, and so are the 2010 NTA shapes (`src/data/nta-2010.json`).
 
 ```
 https://data.cityofnewyork.us/api/views/43nn-pn8j/rows.csv?accessType=DOWNLOAD
 ```
 
-## Rebuild the data (optional)
+## Rebuild the Data (Optional)
 
 Only needed to refresh the numbers from a newer snapshot; the site runs without it. `download.py` fetches the raw CSV from NYC Open Data. If the city's server is down (a 503 error), it tries three times, then stops with a message: try again later, or download the CSV by hand from the link above.
 
@@ -103,7 +101,12 @@ python3 scripts/question-specific/question-8.py
 npm run build                                     # 6. the site with the new numbers -> dist/
 ```
 
-Every script reads the newest `data/raw/inspections_*.csv`. Not needed for the site: `scripts/explore.py` prints the CSV's shape and columns, `scripts/download-nta-boundaries.py` rebuilds the map shapes (its output is committed), and `question-specific/plot-q4-q6.py` draws the Milestone 2 sketch base charts. Each member's section under [Work Distribution](#work-distribution) explains their scripts.
+- Every script reads the newest `data/raw/inspections_*.csv`.
+- Not needed for the site:
+  - `scripts/explore.py` prints the CSV's shape and columns.
+  - `scripts/download-nta-boundaries.py` rebuilds the map shapes (its output is committed).
+  - `scripts/question-specific/plot-q4-q6.py` draws the Milestone 2 sketch base charts.
+- Each member's notes under [Work Distribution](#work-distribution) explain their scripts.
 
 `clean.py` writes three tables to `data/interim/` (ignored by git, rebuilt from the raw CSV):
 
@@ -113,8 +116,7 @@ inspections.csv   one row per inspection (CAMIS + date + type)
 violations.csv    one row per cited violation
 ```
 
-<details>
-<summary><b>Repo layout</b></summary>
+## Repo Layout
 
 ```
 observablehq.config.js          site title, sidebar order and stylesheet
@@ -131,8 +133,6 @@ Milestone1_Proposal.pdf         Milestone 1 proposal
 feedbacks/                      Milestone 1 to 4 feedback from the instructors
 docs/                           Milestone 2 write-up for Q4-Q6, Milestone 4 write-up, final write-up PDF
 ```
-
-</details>
 
 ## Work Distribution
 
@@ -200,15 +200,22 @@ python3 scripts/question-specific/question-8.py   # follows each closure to its 
 
 </details>
 
-## Milestones
+## Milestones and Write-ups
 
-| Milestone | Where to find it |
-| --- | --- |
-| 1. Proposal | [`Milestone1_Proposal.pdf`](Milestone1_Proposal.pdf) |
-| 2. Data and sketches | branch [`feat/milestone-2`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-2), commit [`f06420e`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/f06420e8b1a7defd3622200c6de0a0d484571755) |
-| 3. D3 visualizations | branch [`feat/milestone-3`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-3), commit [`d5c0465`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/d5c0465a2f94b0ba35a49999f323f8010f68d256) |
-| 4. Second draft | branch [`feat/milestone-4`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-4), commit [`e533e98`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/e533e9848e0fcdf639058fb439e7a8dbb716f174), write-up [`docs/Milestone4_writeup.md`](docs/Milestone4_writeup.md) |
-| 5. Final submission | branch `main`, write-up [`docs/Milestone5_writeup.pdf`](docs/Milestone5_writeup.pdf) |
+1. **Proposal:** [`Milestone1_Proposal.pdf`](Milestone1_Proposal.pdf)
+2. **Data and Sketches**
+   - Branch: [`feat/milestone-2`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-2)
+   - Commit: [`f06420e`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/f06420e8b1a7defd3622200c6de0a0d484571755)
+3. **D3 Visualizations**
+   - Branch: [`feat/milestone-3`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-3)
+   - Commit: [`d5c0465`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/d5c0465a2f94b0ba35a49999f323f8010f68d256)
+4. **Second Draft**
+   - Branch: [`feat/milestone-4`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-4)
+   - Commit: [`e533e98`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/e533e9848e0fcdf639058fb439e7a8dbb716f174)
+   - Milestone 4 Write-up: [`docs/Milestone4_writeup.md`](docs/Milestone4_writeup.md), with the question articles, team contributions and changes since Milestone 3
+5. **Final Submission**
+   - Branch: `main`
+   - Final Write-up (PDF): [`docs/Milestone5_writeup.pdf`](docs/Milestone5_writeup.pdf), printed from the [write-up page](https://simonewang02.github.io/nyc-restaurant-grades/writeup) (`src/writeup.md`)
 
 The instructors' feedback on Milestones 1 to 4 is in [`feedbacks/`](feedbacks/).
 
@@ -216,10 +223,49 @@ The instructors' feedback on Milestones 1 to 4 is in [`feedbacks/`](feedbacks/).
 
 The full statement for each member, milestone by milestone, is on the site's [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) page (`src/ai-disclosure.md`), and every chart made with AI says so in a box on its own page.
 
-| Member | Models | AI-aided parts | Human-made parts | Purpose |
-| --- | --- | --- | --- | --- |
-| Simone Wang | Claude (Opus 5.5) | Site setup and deployment; scaffolding and checking the download, cleaning and Q1 to Q3 scripts; the reference Q1 chart, the Q2 map (with its 2010 NTA boundary file) and the Q3 box plot; turning Q1 to Q3 into articles and drafting their Answer and Changes sections; chart fixes after Claude reviews; the presentation and poster pages; the Key Findings page, the Milestone 4 and final write-ups and the README updates | The hand-written D3 Q1 histogram; the Milestone 3 data-window and grade-grouping fixes; the page structure, the presentation's format, order and design, and the poster's layout and design; review and editing of every AI-made part | Writing and checking code, building charts, drafting text from our results, reviewing pages against the requirements |
-| Yiyang Zhang | ChatGPT (GPT-6.1 Astra and Sol); Gemini in Google Search | Wording, grammar and translation of the descriptions; advice on the repo structure, colors, page and article layout and chart design; one error check of the Milestone 2 write-up | All Q4 to Q6 chart code, written without generative AI | Clearer writing, design advice, looking up coding documentation (Gemini) |
-| Yabo Wang | Claude (Opus 5.5) | Writing and checking the Q7 and Q8 scripts and how they match records; rewriting and extending the D3 charts; turning the pages into article sections, the chart redesign and text drafts; looking up the city rules cited in the text; testing the pages | Most of the Matplotlib sketch code; the first drafts of the Q7 and Q8 pages with working D3 charts; running and checking the data; deciding what to keep and change | Writing and checking code, redesigning charts, drafting text |
+### Simone Wang
 
-The poster's AI use is in Simone's row; the poster points to the AI Disclosure page. The final write-up (`docs/Milestone5_writeup.pdf`) has the same table.
+- **Models:** Claude (Opus 5.5)
+- **AI-aided parts:**
+  - Site setup and deployment
+  - Scaffolding and checking the download, cleaning and Q1 to Q3 scripts
+  - The reference Q1 chart, the Q2 map (with its 2010 NTA boundary file) and the Q3 box plot
+  - Turning Q1 to Q3 into articles and drafting their Answer and Changes sections
+  - Chart fixes after Claude reviews
+  - The presentation and poster pages
+  - The Key Findings page, the Milestone 4 and final write-ups and the README updates
+- **Human-made parts:**
+  - The hand-written D3 Q1 histogram
+  - The Milestone 3 data-window and grade-grouping fixes
+  - The page structure, the presentation's format, order and design, and the poster's layout and design
+  - Review and editing of every AI-made part
+- **Purpose:** writing and checking code, building charts, drafting text from our results, reviewing pages against the requirements
+
+### Yiyang Zhang
+
+- **Models:** ChatGPT (GPT-6.1 Astra and Sol); Gemini in Google Search
+- **AI-aided parts:**
+  - Wording, grammar and translation of the descriptions
+  - Advice on the repo structure, colors, page and article layout and chart design
+  - One error check of the Milestone 2 write-up
+- **Human-made parts:**
+  - All Q4 to Q6 chart code, written without generative AI
+- **Purpose:** clearer writing, design advice, looking up coding documentation (Gemini)
+
+### Yabo Wang
+
+- **Models:** Claude (Opus 5.5)
+- **AI-aided parts:**
+  - Writing and checking the Q7 and Q8 scripts and how they match records
+  - Rewriting and extending the D3 charts
+  - Turning the pages into article sections, the chart redesign and text drafts
+  - Looking up the city rules cited in the text
+  - Testing the pages
+- **Human-made parts:**
+  - Most of the Matplotlib sketch code
+  - The first drafts of the Q7 and Q8 pages with working D3 charts
+  - Running and checking the data
+  - Deciding what to keep and change
+- **Purpose:** writing and checking code, redesigning charts, drafting text
+
+The poster's AI use is under Simone Wang; the poster points to the AI Disclosure page. The final write-up (`docs/Milestone5_writeup.pdf`) has the same statement as a table.

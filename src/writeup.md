@@ -97,17 +97,23 @@ const width = 700;
 
 # Behind the A: What NYC Restaurant Grades Tell You
 
-**Final write-up (Milestone 5).** Team Night's Watch: Simone Wang (sw7317), Yabo Wang (yw10450), Yiyang Zhang (yz12500). NYU CS-GY 6313 Information Visualization, Fall 2026.
+**Final Write-up (Milestone 5).** Team Night's Watch: Simone Wang (sw7317), Yabo Wang (yw10450), Yiyang Zhang (yz12500). NYU CS-GY 6313 Information Visualization, Fall 2026.
 
 </header>
 
 <div class="writeup-links">
 
-**Links.** Live site (dashboard): [simonewang02.github.io/nyc-restaurant-grades](https://simonewang02.github.io/nyc-restaurant-grades/) · GitHub repository: [github.com/SimoneWang02/nyc-restaurant-grades](https://github.com/SimoneWang02/nyc-restaurant-grades) · [Key Findings](https://simonewang02.github.io/nyc-restaurant-grades/findings) · [Poster page](https://simonewang02.github.io/nyc-restaurant-grades/poster) and [print PDF](https://github.com/SimoneWang02/nyc-restaurant-grades/blob/main/src/poster.pdf) · [Presentation](https://simonewang02.github.io/nyc-restaurant-grades/presentation) · [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) · Code: [data scripts](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/main/scripts) and [chart components](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/main/src/components)
+**Links**
+
+- Live site (dashboard): [simonewang02.github.io/nyc-restaurant-grades](https://simonewang02.github.io/nyc-restaurant-grades/)
+- GitHub repository: [github.com/SimoneWang02/nyc-restaurant-grades](https://github.com/SimoneWang02/nyc-restaurant-grades)
+- [Key Findings](https://simonewang02.github.io/nyc-restaurant-grades/findings), [Presentation](https://simonewang02.github.io/nyc-restaurant-grades/presentation) and [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) pages
+- Poster: [web page](https://simonewang02.github.io/nyc-restaurant-grades/poster) and [print PDF](https://github.com/SimoneWang02/nyc-restaurant-grades/blob/main/src/poster.pdf)
+- Code: [data scripts](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/main/scripts) and [chart components](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/main/src/components)
 
 </div>
 
-## 1. Problem space
+## 1. Problem Space
 
 Every restaurant in New York has to post its letter grade by the door, and many diners use that card to decide where to eat. ${percent(cityShareA)} of the restaurants on file post an A. But the grade is a single letter, and it says very little about what the inspector actually found.
 
@@ -115,13 +121,13 @@ Every restaurant in New York has to post its letter grade by the door, and many 
 
 So an A can come from a clean first inspection, or from a failed first inspection followed by a better second one. This project asks what an A really tells a diner: how restaurants earn it, where and for which kinds of restaurants it is harder to get, which violations are behind low scores, and what happens to restaurants that fail. We are not trying to rank restaurants or blame inspectors.
 
-## 2. Data and processing pipeline
+## 2. Data and Processing Pipeline
 
 - **Inspections:** [DOHMH New York City Restaurant Inspection Results](https://data.cityofnewyork.us/d/43nn-pn8j) (NYC Open Data), one row per violation per inspection, for restaurants open today and about three years of inspections. The file is updated daily, so we work from a dated snapshot: ${format(eda.tables.inspections.rows)} inspections at ${format(eda.tables.restaurants.rows)} restaurants. The questions use first inspections (and, for Q8, closures) from ${q1.start} to ${q1.end}.
 - **Neighborhoods:** the 2010 Neighborhood Tabulation Areas (NYC Department of City Planning), built from the 2010 census tracts, since the inspection data uses 2010 NTA codes.
 - **Pipeline:** `download.py` saves the raw CSV (too large for GitHub, so it is downloaded from the source) → `clean.py` drops never-inspected restaurants, fixes types and splits it into restaurant, inspection and violation tables → one pandas script per question writes small CSV and JSON files to `src/data/` → Observable Framework pages draw them with D3 and are published on GitHub Pages. The README lists every command in order.
 
-## 3. Domain questions
+## 3. Domain Questions
 
 1. How does a restaurant earn its A, and how are first-inspection scores distributed?
 2. How much does the share of A grades vary by borough and neighborhood?
@@ -132,7 +138,7 @@ So an A can come from a clean first inspection, or from a failed first inspectio
 7. Do restaurants that miss an A on the first inspection recover at the re-inspection?
 8. Which restaurants get closed, and how long does it take them to reopen?
 
-## 4. Answers through the visualizations
+## 4. Answers Through the Visualizations
 
 Each chart below is the same D3 component as on the site, drawn from the same data files. The site's versions are interactive; each heading links to the full article.
 
@@ -234,7 +240,7 @@ Roughly ${oneIn(closedShare).replace(/^(nearly|more than) /, "")} restaurants ha
 
 </section>
 
-## 5. Key takeaways
+## 5. Key Takeaways
 
 **An A tells you how the last inspection went, not whether the first one failed.** Across the eight questions, the card leaves out three things:
 
@@ -246,7 +252,7 @@ Roughly ${oneIn(closedShare).replace(/^(nearly|more than) /, "")} restaurants ha
 
 **Limits.** Every difference here is an association: neighborhood, cuisine, chain and the size and age of a restaurant go together, and the charts don't separate them. The city's file covers only restaurants open today, so restaurants that closed for good are missing. The numbers come from one dated snapshot of a file that changes daily.
 
-## 6. Division of work
+## 6. Division of Work
 
 | Member | Questions | Data and code | Pages and deliverables |
 | --- | --- | --- | --- |
@@ -256,7 +262,7 @@ Roughly ${oneIn(closedShare).replace(/^(nearly|more than) /, "")} restaurants ha
 
 All three chose the questions together in the proposal, and each member's AI use is listed below.
 
-## 7. AI disclosure
+## 7. AI Disclosure
 
 | Member | Models | AI-aided parts | Human-made parts | Purpose |
 | --- | --- | --- | --- | --- |
