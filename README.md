@@ -135,6 +135,16 @@ python3 scripts/question-specific/question-8.py   # follows each closure to its 
 - Q7 and Q8 use the same window as Q1, Q3, Q5 and Q6: first inspections (Q7) and closures (Q8) from 2023-01-01 to 2026-10-29 (`START` and `END` in `common.py`). Each page states its window next to the charts.
 - The Milestone 2 versions of both pages and their data are kept unchanged in `src/milestone-2/` (on the site: `/milestone-2/question-7` and `/milestone-2/question-8`).
 
+## Milestones
+
+| Milestone | Where to find it |
+| --- | --- |
+| 1. Proposal | [`Milestone1_Proposal.pdf`](Milestone1_Proposal.pdf) |
+| 2. Data and sketches | branch [`feat/milestone-2`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-2) |
+| 3. D3 visualizations | branch [`feat/milestone-3`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-3) |
+| 4. Second draft | branch [`feat/milestone-4`](https://github.com/SimoneWang02/nyc-restaurant-grades/tree/feat/milestone-4) |
+| 5. Final submission | `main` |
+
 ## AI Disclosure
 
 Each team member's AI use, per milestone, is on the site's [AI Disclosure](https://simonewang02.github.io/nyc-restaurant-grades/ai-disclosure) page (`src/ai-disclosure.md`). Add your own entries there under your name.
