@@ -23,7 +23,7 @@ Built with Observable Framework and D3 for NYU CS-GY 6313 Information Visualizat
 
 4. **Presentation:** [click-through slides](https://simonewang02.github.io/nyc-restaurant-grades/presentation)
 
-   <a href="https://simonewang02.github.io/nyc-restaurant-grades/presentation"><img src="src/images/presentation-preview.jpg" alt="The cover of the presentation: click to open it on the live site" width="60%"></a>
+   <a href="https://simonewang02.github.io/nyc-restaurant-grades/presentation"><img src="src/images/presentation-preview.jpg" alt="The cover of the presentation: click to open it on the live site" width="100%"></a>
 
 The write-ups for each milestone, including the final write-up, are listed under [Milestones and Write-ups](#milestones-and-write-ups).
 
