@@ -551,7 +551,7 @@ function posterCuisines() {
     </ul>
   <div class="end-divider" role="separator"></div>
   <div class="end-actions">
-    <p class="end-action"><b>Before you walk in,</b> look the restaurant up on <b>ABCEats</b>, the city's inspection lookup: it lists every inspection, not just the last one.<span class="end-url">a816-health.nyc.gov/<wbr>ABCEatsRestaurants</span></p>
+    <p class="end-action"><b>Before you walk in,</b> look the restaurant up on <b>ABCEats</b>, the city's inspection lookup: it lists every inspection, not just the last one.</p>
     <figure class="qr">
       <img src="./images/qr-violations.svg" alt="QR code linking to the violation points page">
       <figcaption><b>How many points is each violation worth?</b></figcaption>
@@ -757,13 +757,11 @@ invalidation.then(() => observer.disconnect());
 /* Conclusion: the takeaway across the full width, then one row of next steps */
 .panel-end { background: var(--card-a); color: #fff; gap: 0.15in; }
 .panel-end h2 { color: #fff; font-size: 28pt; margin: 0; }
-.panel-end ul { margin: 0; padding-left: 1.1em; font-size: 20pt; }
-.panel-end li + li { margin-top: 0.08in; }
-.end-url { display: block; font-size: 14pt; opacity: 0.85; margin-top: 0.03in; }
+/* The spare height is shared out inside the bullets and the next steps, not around the divider */
+.panel-end ul { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 0.08in; margin: 0; padding-left: 1.1em; font-size: 20pt; }
 /* Next steps: the ABCEats action across the width, then the two QR codes side by side, captions beside them */
-/* The divider takes equal free space above and below it */
-.end-divider { flex: none; height: 0; margin: auto 0; border-top: 2px solid rgb(255 255 255 / 0.4); }
-.end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in 0.3in; }
+.end-divider { flex: none; height: 0; margin: 0.04in 0; border-top: 2px solid rgb(255 255 255 / 0.4); }
+.end-actions { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; gap: 0.2in 0.3in; }
 .end-action { grid-column: 1 / -1; font-size: 18pt; margin: 0 !important; line-height: 1.3; }
 .qr { margin: 0; display: flex; align-items: center; gap: 0.15in; min-width: 0; }
 .qr img { display: block; flex: none; width: 1.6in; height: 1.6in; background: #fff; }
