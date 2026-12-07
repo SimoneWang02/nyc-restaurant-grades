@@ -60,3 +60,115 @@
   box-shadow: 0 6px 18px rgba(34, 34, 59, 0.25);
   max-width: 260px;
 }
+
+/* the play button and the month next to it, not used, the walk in chart took its place
+.q4-play {
+  margin-left: 8px;
+}
+.q4-play-status {
+  display: block;
+  min-height: 1.4em;  (the line keeps its place when it is empty)
+  margin-top: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+*/
+
+/* the walk in chart: chain buttons on the left, the two cards on the right, like the Q5 inspector sheet */
+.q4-walk {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px 28px;
+  margin: 8px 0 16px;
+}
+.q4-walk.wide {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.q4-walk-row {
+  margin-bottom: 16px;
+}
+.q4-walk-row button,
+.q4-walk-reset {
+  padding: 6px 12px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.q4-walk-row button {
+  font-weight: 600;
+}
+.q4-walk-row button:hover:not(:disabled),
+.q4-walk-question button:hover,
+.q4-walk-reset:hover {
+  background: var(--theme-background-alt);
+}
+.q4-walk-row button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.q4-walk-question {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+.q4-walk-question p {
+  margin: 0 0 6px;
+}
+.q4-walk-question button {
+  margin-right: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.q4-walk-score {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+.q4-walk-row button:focus-visible,
+.q4-walk-question button:focus-visible,
+.q4-walk-reset:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.q4-walk-tally {
+  margin: 6px 0 4px;
+  font-size: 13px;
+}
+.q4-walk-muted {
+  color: var(--theme-foreground-muted);
+}
+.q4-walk-minis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.q4-walk-cards {
+  display: flex;
+  gap: 24px;
+}
+.q4-walk-label {
+  margin-bottom: 4px;
+  color: var(--theme-foreground-muted);
+}
+.q4-walk-info {
+  min-height: 5em;
+  font-size: 13px;
+}
+.q4-walk-info p {
+  margin: 6px 0;
+}
+.q4-walk-chip {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: white;
+  font-size: 12px;
+}

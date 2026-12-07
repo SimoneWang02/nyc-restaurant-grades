@@ -19,6 +19,7 @@
   align-items: center;
   gap: 4px;
 }
+/* the Milestone 4 pill buttons, replaced by the segmented look below
 .q5-themes {
   display: flex;
   flex-wrap: wrap;
@@ -46,6 +47,55 @@
   fill: white;
   stroke: white;
 }
+*/
+
+/* the theme buttons as one segmented control, the same look as the Q1 view buttons */
+.q5-themes {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font: 12px var(--sans-serif);
+}
+.q5-themes button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--theme-foreground-faint);
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+.q5-themes button + button {
+  border-left: none;
+}
+.q5-themes button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.q5-themes button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.q5-themes button:hover {
+  background: var(--theme-background-alt);
+}
+.q5-themes button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: white;
+}
+.q5-themes button[aria-pressed="true"] svg * {
+  fill: white;
+  stroke: white;
+}
+.q5-themes button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* 12px for the axes too, like Q1 */
+.q5-scroll svg text {
+  font-size: 12px;
+}
 .q5-legend svg {
   flex: none;
 }
@@ -65,4 +115,154 @@
 }
 .q5-desc {
   color: #c9c4d6;
+}
+
+/* chart 3, be the inspector: buttons on the left, score and card on the right */
+.q5-inspector {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px 28px;
+  margin: 8px 0 16px;
+}
+.q5-inspector.wide {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.q5-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px;
+}
+.q5-pick button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.q5-pick button svg {
+  flex: none;
+}
+.q5-pick button:hover {
+  background: var(--theme-background-alt);
+}
+.q5-pick button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--theme-background));
+}
+.q5-pick button:focus-visible,
+.q5-reset:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.q5-name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.q5-pts {
+  color: var(--theme-foreground-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* the points pop up the first time you pick a violation */
+.q5-pts.q5-new {
+  color: var(--theme-foreground);
+  font-weight: 700;
+  animation: q5-pop 0.5s;
+}
+@keyframes q5-pop {
+  0% { transform: scale(0.3); }
+  60% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+.q5-missions {
+  grid-column: 1 / -1;
+}
+.q5-mission-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+.q5-mission {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px dashed var(--theme-foreground-faint);
+  border-radius: 4px;
+  font-size: 13px;
+  transition: background 0.3s, border-color 0.3s;
+}
+.q5-mission.done {
+  border: 1px solid var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--theme-background));
+}
+.q5-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+.q5-mission.done .q5-check {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: white;
+}
+.q5-mission-note {
+  color: var(--theme-foreground-muted);
+}
+.q5-top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.q5-label {
+  color: var(--theme-foreground-muted);
+}
+.q5-num {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.q5-count {
+  color: var(--theme-foreground-muted);
+}
+.q5-verdict,
+.q5-share {
+  font-size: 13px;
+  margin: 6px 0;
+}
+.q5-share {
+  color: var(--theme-foreground-muted);
+}
+.q5-reset {
+  margin-top: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 4px;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+/* the gap between the two reset buttons, only one button now
+.q5-reset + .q5-reset {
+  margin-left: 6px;
+}
+*/
+.q5-reset:hover {
+  background: var(--theme-background-alt);
 }
