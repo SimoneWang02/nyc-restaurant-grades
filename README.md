@@ -259,13 +259,14 @@ The full statement for each member, milestone by milestone, is on the site's [AI
 
 ### Yabo Wang
 
-- **Models:** Claude (Opus 5.5)
+- **Models:** Claude (Opus 5.5 and Fable 5.2)
 - **AI-aided parts:**
   - Writing and checking the Q7 and Q8 scripts and how they match records
   - Rewriting and extending the D3 charts
   - Turning the pages into article sections, the chart redesign and text drafts
   - Looking up the city rules cited in the text
   - Testing the pages
+  - Checking the repository against the Milestone 5 checklist and wording the Milestone 5 entry of my AI disclosure (Fable 5.2)
 - **Human-made parts:**
   - Most of the Matplotlib sketch code
   - The first drafts of the Q7 and Q8 pages with working D3 charts
